@@ -1,15 +1,144 @@
 import styled from '@emotion/styled'
+import { useUserSettingAPI } from '@features/dash/usersetting/useUserSettingAPI'
 import { Button } from '@ui/Button.ui'
+import { Input } from '@ui/Input.ui'
+import ModalWidget from '@widgets/common/Modal.widget'
+import { useMemo, useState } from 'react'
 import { BiSolidLogIn, BiSolidLogOut } from 'react-icons/bi'
 import { FaKey, FaTrashCan, FaUser } from 'react-icons/fa6'
 import { MdEmail } from 'react-icons/md'
+import { useNavigate } from 'react-router'
+
+type ModalType = 'email' | 'display_name' | 'password' | 'logout' | null
+
+const formatDateTime = (value: string | null) => {
+    if (!value) return '-'
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return value
+
+    return date.toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    })
+}
 
 const UserSettingFeature = () => {
+    const navigate = useNavigate()
+    const {
+        loading,
+        submitting,
+        uid,
+        email,
+        displayName,
+        lastLoginAt,
+        error,
+        copyUIDCoolingDown,
+        copyUID,
+        updateEmail,
+        updateDisplayName,
+        updatePassword,
+        logoutAll
+    } = useUserSettingAPI()
+    const [modalType, setModalType] = useState<ModalType>(null)
+    const [modalValue, setModalValue] = useState('')
+
+    const lastActiveText = useMemo(() => formatDateTime(lastLoginAt), [lastLoginAt])
+    const modalOpen = modalType !== null
+
+    const closeModal = () => {
+        if (submitting) return
+        setModalType(null)
+        setModalValue('')
+    }
+
+    const handleCopyUID = async () => {
+        await copyUID()
+    }
+
+    const handleOpenEmailModal = () => {
+        setModalType('email')
+        setModalValue(email === '-' ? '' : email)
+    }
+
+    const handleOpenDisplayNameModal = () => {
+        setModalType('display_name')
+        setModalValue(displayName === '-' ? '' : displayName)
+    }
+
+    const handleOpenPasswordModal = () => {
+        setModalType('password')
+        setModalValue('')
+    }
+
+    const handleOpenLogoutModal = () => {
+        setModalType('logout')
+        setModalValue('')
+    }
+
+    const handleModalConfirm = async () => {
+        if (!modalType) return
+
+        if (modalType === 'email') {
+            const success = await updateEmail(modalValue)
+            if (success) closeModal()
+            return
+        }
+
+        if (modalType === 'display_name') {
+            const success = await updateDisplayName(modalValue)
+            if (success) closeModal()
+            return
+        }
+
+        if (modalType === 'password') {
+            const success = await updatePassword(modalValue)
+            if (success) closeModal()
+            return
+        }
+
+        const success = await logoutAll()
+        if (success) {
+            navigate('/login', { replace: true })
+            return
+        }
+
+        closeModal()
+    }
+
+    const modalTitle =
+        modalType === 'email'
+            ? '修改邮箱'
+            : modalType === 'display_name'
+              ? '修改昵称'
+              : modalType === 'password'
+                ? '修改密码'
+                : '登出全部会话'
+
+    const modalDescription =
+        modalType === 'email'
+            ? '请输入新的邮箱地址，系统将立即保存。'
+            : modalType === 'display_name'
+              ? '请输入新的显示昵称。'
+              : modalType === 'password'
+                ? '请输入新的密码。'
+                : '确认后会立即使当前账户的所有会话失效。'
+
+    const modalConfirmText = modalType === 'logout' ? (submitting === 'logout' ? '处理中...' : '确认登出') : '保存'
+
+    const modalConfirmDisabled =
+        !!submitting ||
+        ((modalType === 'email' || modalType === 'display_name' || modalType === 'password') && !modalValue.trim())
+
     return (
         <Wrapper>
             <Container>
                 <Title>我的账户</Title>
                 <SubTitle>管理你的身份信息与安全设置</SubTitle>
+                {error ? <StatusText className="error">{error}</StatusText> : null}
                 <SettingContainer>
                     <p>账户信息</p>
                     <SettingItem>
@@ -19,10 +148,12 @@ const UserSettingFeature = () => {
                             </div>
                             <div className="setting-name">
                                 <h2>Passport UID</h2>
-                                <p>miao_a1b2c3d4</p>
+                                <p>{loading ? '加载中...' : uid}</p>
                             </div>
                         </div>
-                        <StyledBtn variant="ghost">复制UID</StyledBtn>
+                        <StyledBtn variant="ghost" onClick={handleCopyUID} disabled={loading || copyUIDCoolingDown}>
+                            {copyUIDCoolingDown ? '已复制' : '复制UID'}
+                        </StyledBtn>
                     </SettingItem>
                     <SettingItem>
                         <div className="setting-info">
@@ -31,10 +162,30 @@ const UserSettingFeature = () => {
                             </div>
                             <div className="setting-name">
                                 <h2>账户绑定邮箱</h2>
-                                <p>kumakorin@example.com</p>
+                                <p>{loading ? '加载中...' : email}</p>
                             </div>
                         </div>
-                        <StyledBtn variant="ghost">修改邮箱</StyledBtn>
+                        <StyledBtn variant="ghost" onClick={handleOpenEmailModal} disabled={loading || !!submitting}>
+                            {submitting === 'email' ? '处理中...' : '修改邮箱'}
+                        </StyledBtn>
+                    </SettingItem>
+                    <SettingItem>
+                        <div className="setting-info">
+                            <div className="setting-icon">
+                                <FaUser />
+                            </div>
+                            <div className="setting-name">
+                                <h2>显示昵称</h2>
+                                <p>{loading ? '加载中...' : displayName}</p>
+                            </div>
+                        </div>
+                        <StyledBtn
+                            variant="ghost"
+                            onClick={handleOpenDisplayNameModal}
+                            disabled={loading || !!submitting}
+                        >
+                            {submitting === 'display_name' ? '处理中...' : '修改昵称'}
+                        </StyledBtn>
                     </SettingItem>
 
                     <p>安全设置</p>
@@ -48,7 +199,9 @@ const UserSettingFeature = () => {
                                 <p className="success">当前密码已设置</p>
                             </div>
                         </div>
-                        <StyledBtn variant="ghost">修改密码</StyledBtn>
+                        <StyledBtn variant="ghost" onClick={handleOpenPasswordModal} disabled={loading || !!submitting}>
+                            {submitting === 'password' ? '处理中...' : '修改密码'}
+                        </StyledBtn>
                     </SettingItem>
                     <SettingItem>
                         <div className="setting-info">
@@ -57,10 +210,12 @@ const UserSettingFeature = () => {
                             </div>
                             <div className="setting-name">
                                 <h2>上次活跃</h2>
-                                <p>2026年03月22日 14:30:00 浙江宁波</p>
+                                <p>{loading ? '加载中...' : lastActiveText}</p>
                             </div>
                         </div>
-                        <StyledBtn variant="ghost">查看更多</StyledBtn>
+                        <StyledBtn variant="ghost" disabled>
+                            查看更多
+                        </StyledBtn>
                     </SettingItem>
                     <DangerDivider>
                         <div className="line" />
@@ -77,7 +232,13 @@ const UserSettingFeature = () => {
                                 <p>强制作废关于当前账户的所有会话（包括当前会话）</p>
                             </div>
                         </div>
-                        <StyledBtn variant="dangerGhost">登出会话</StyledBtn>
+                        <StyledBtn
+                            variant="dangerGhost"
+                            onClick={handleOpenLogoutModal}
+                            disabled={loading || !!submitting}
+                        >
+                            {submitting === 'logout' ? '处理中...' : '登出会话'}
+                        </StyledBtn>
                     </DangerSettingItem>
                     <DangerSettingItem>
                         <div className="setting-info">
@@ -93,6 +254,33 @@ const UserSettingFeature = () => {
                     </DangerSettingItem>
                 </SettingContainer>
             </Container>
+            <ModalWidget
+                open={modalOpen}
+                title={modalTitle}
+                description={modalDescription}
+                confirmText={modalConfirmText}
+                cancelText="取消"
+                danger={modalType === 'logout'}
+                confirmDisabled={modalConfirmDisabled}
+                onConfirm={handleModalConfirm}
+                onCancel={closeModal}
+            >
+                {modalType === 'logout' ? null : (
+                    <Input
+                        type={modalType === 'password' ? 'password' : 'text'}
+                        value={modalValue}
+                        placeholder={
+                            modalType === 'email'
+                                ? '请输入邮箱'
+                                : modalType === 'display_name'
+                                  ? '请输入昵称'
+                                  : '请输入新密码'
+                        }
+                        onChange={(event) => setModalValue(event.target.value)}
+                        disabled={!!submitting}
+                    />
+                )}
+            </ModalWidget>
         </Wrapper>
     )
 }
@@ -235,6 +423,16 @@ const SettingContainer = styled.div`
         margin: 0;
         margin-top: 20px;
         margin-bottom: 4px;
+    }
+`
+
+const StatusText = styled.p`
+    margin-top: 12px;
+    margin-bottom: 0;
+    font-size: var(--font-size-small);
+
+    &.error {
+        color: var(--color-danger);
     }
 `
 
