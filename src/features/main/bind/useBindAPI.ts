@@ -1,5 +1,6 @@
 import { readStorage } from '@hooks/useStorage'
 import type { BindResponseData } from '@schema/api/bind/route.schema'
+import { useToast } from '@ui/Toast.ui'
 import { loginToBind, registerToBind } from '@utils/api/bindAPI'
 import { useCallback, useState } from 'react'
 import z from 'zod'
@@ -17,6 +18,7 @@ export const useBindAPI = () => {
     const [stage, setStage] = useState<RegisterStage>('idle')
     const [error, setError] = useState<string | null>(null)
     const [resData, setResData] = useState<BindResponseData | null>(null)
+    const { showError } = useToast()
     const bindContext = readStorage('playerBindInfo') as { playerUUID?: string; playerName?: string } | null
 
     const submitBind = useCallback(
@@ -26,7 +28,9 @@ export const useBindAPI = () => {
 
             if (!playerUUID || !playerName) {
                 setStage('error')
-                setError('缺少绑定上下文，请重新开始绑定流程')
+                const message = '缺少绑定上下文，请重新开始绑定流程'
+                setError(message)
+                showError(message, { position: 'top-right' })
                 return false
             }
 
@@ -34,7 +38,9 @@ export const useBindAPI = () => {
                 const isIdentifierEmail = z.email().safeParse(identifier).success
                 if (!isIdentifierEmail) {
                     setStage('error')
-                    setError('请输入有效的邮箱地址')
+                    const message = '请输入有效的邮箱地址'
+                    setError(message)
+                    showError(message, { position: 'top-center' })
                     return false
                 }
             }
@@ -56,7 +62,9 @@ export const useBindAPI = () => {
                 }
 
                 setStage('error')
-                setError(res?.message || (type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试'))
+                const message = res?.message || (type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试')
+                setError(message)
+                showError(message, { position: 'top-center' })
 
                 setTimeout(() => {
                     setStage('idle')
@@ -66,7 +74,9 @@ export const useBindAPI = () => {
                 return false
             } catch (err) {
                 setStage('error')
-                setError(type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试')
+                const message = type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试'
+                setError(message)
+                showError(message, { position: 'top-center' })
 
                 setTimeout(() => {
                     setStage('idle')
@@ -77,7 +87,7 @@ export const useBindAPI = () => {
                 return false
             }
         },
-        [bindContext]
+        [bindContext, showError]
     )
 
     const reset = useCallback(() => {

@@ -5,12 +5,12 @@ import React, { useState } from 'react'
 import { FaKey, FaUser } from 'react-icons/fa6'
 import { Link, useNavigate } from 'react-router'
 
-import { useUserLoginAPI } from './useUserLogin'
+import { useUserLoginAPI } from './useUserLoginAPI'
 
 const LoginFormFeature = () => {
     const [identifier, setIdentifier] = useState('')
     const [password, setPassword] = useState('')
-    const { login, stage, error } = useUserLoginAPI()
+    const { login, stage } = useUserLoginAPI()
     const navigate = useNavigate()
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -49,7 +49,6 @@ const LoginFormFeature = () => {
                     <LoginButton variant="primary" type="submit" disabled={stage === 'loading'}>
                         {stage === 'loading' ? '登录中...' : '登录'}
                     </LoginButton>
-                    {error && <p style={{ color: 'red', textAlign: 'center', marginTop: '16px' }}>{error}</p>}
                     <TipsGroup>
                         <Link to="mailto:support@miaomc.cn">获取帮助</Link>
                         <Link to="/register">注册账户</Link>
