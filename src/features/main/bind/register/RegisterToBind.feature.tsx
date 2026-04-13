@@ -24,7 +24,10 @@ const RegisterToBindFeature = () => {
     const [currentPhase, setCurrentPhase] = useState<(typeof phases)[number]>('fill')
     const bindContext = readStorage('playerBindInfo')
 
-    if (!bindContext) return navigate('/')
+    if (!bindContext) {
+        navigate('/')
+        return null
+    }
 
     if (currentError) {
         return (
