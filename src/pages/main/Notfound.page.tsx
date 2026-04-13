@@ -1,7 +1,9 @@
 import styled from '@emotion/styled'
+import { useDocumentTitle } from '@hooks/useDocumentTitle'
 import { LinkButton } from '@ui/Button.ui'
 
 const NotfoundPage = () => {
+    useDocumentTitle('404 Not Found')
     return (
         <Wrapper>
             <PageTitle>404 Not Found</PageTitle>

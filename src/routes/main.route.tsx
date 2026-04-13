@@ -1,4 +1,5 @@
 import MainLayout from '@layouts/Main.layouts'
+import AboutPage from '@pages/main/About.page'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
 import AuthorizePage from '@pages/main/Authorize.page'
@@ -15,6 +16,7 @@ export const MainPageRoutes = [
         Component: MainLayout,
         children: [
             { index: true, Component: LandingPage },
+            { path: '/about', Component: AboutPage },
             { path: '/login', Component: LoginPage },
             { path: '/register', Component: RegisterPage },
             { path: '/verifier', Component: VerifierPage },
