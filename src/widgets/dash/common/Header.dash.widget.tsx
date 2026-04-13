@@ -26,6 +26,7 @@ const DashHeader = () => {
     const [userName, setUserName] = useState('未登录')
     const [userAvatar, setUserAvatar] = useState(fallbackAvatar)
     const [userRole, setUserRole] = useState<ProfileRole>('member')
+    const [isScrolled, setIsScrolled] = useState(false)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
 
@@ -89,14 +90,24 @@ const DashHeader = () => {
         }
         window.addEventListener('primary-profile-changed', handleSessionUpdate)
 
+        const handleScroll = () => {
+            if (window.scrollY > 10) {
+                setIsScrolled(true)
+            } else {
+                setIsScrolled(false)
+            }
+        }
+        window.addEventListener('scroll', handleScroll)
+
         return () => {
             mounted = false
             window.removeEventListener('primary-profile-changed', handleSessionUpdate)
+            window.removeEventListener('scroll', handleScroll)
         }
     }, [])
 
     return (
-        <HeaderWrapper>
+        <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
             <HeaderContainer
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -396,7 +407,20 @@ const HeaderWrapper = styled.div`
     align-items: center;
     box-shadow: 0 4px 8px var(--color-shadow);
     justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: all 0.3s ease;
+
+    &.scrolled {
+        background-color: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
 `
+
+// Just in case styles or padding need adjusted because it's fixed now
 
 const HeaderContainer = styled(motion.div)`
     display: flex;

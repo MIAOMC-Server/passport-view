@@ -22,6 +22,7 @@ const MainLayout = () => {
             } catch (error) {
                 if (!mounted) return
                 setAuthStage('unauthenticated')
+                console.log('Auth check failed:', error)
             }
         }
         checkAuth()
@@ -64,6 +65,7 @@ const MainLayoutWrapper = styled.main`
     min-height: 100svh;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
 `
 
 const FooterWrapper = styled.div`
