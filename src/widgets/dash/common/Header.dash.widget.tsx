@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
 import { MdDashboard } from 'react-icons/md'
 import { RiDashboardHorizontalFill } from 'react-icons/ri'
-import { TiSpanner } from 'react-icons/ti'
 import { NavLink, useNavigate } from 'react-router'
 
 type ProfileRole = 'member' | 'moderator' | 'admin' | 'super_admin'
@@ -142,9 +141,9 @@ const DashHeader = () => {
 
                 <DashRight>
                     <ItemWrapper>
-                        <DashRightItem>
+                        {/* <DashRightItem>
                             <TiSpanner /> 管理员面板
-                        </DashRightItem>
+                        </DashRightItem> */}
 
                         <AvatarWrapper ref={wrapperRef}>
                             <DashRightItem onClick={() => setOpen((prev) => !prev)} style={{ cursor: 'pointer' }}>
@@ -187,14 +186,14 @@ const DashHeader = () => {
                                 >
                                     <FaGear /> 账号设置
                                 </MenuItem>
-                                <MenuItem
+                                {/* <MenuItem
                                     onClick={() => {
                                         setOpen(false)
                                         navigate('/admin/overview')
                                     }}
                                 >
                                     <TiSpanner /> 管理员面板
-                                </MenuItem>
+                                </MenuItem> */}
                                 <MenuDivider />
                                 <MenuItem className="danger" onClick={handleLogout}>
                                     退出登录
