@@ -11,6 +11,7 @@ export default defineConfig({
                 target: 'http://localhost:3005', // 你的 Fastify 后端地址
                 changeOrigin: true
             }
-        }
+        },
+        port: 5271
     }
 })
