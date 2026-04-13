@@ -50,6 +50,25 @@
     --font-weight-light: 300;
     --font-weight-regular: 400;
     --font-weight-bold: 700;
+
+    /* 全局层级 */
+    --z-index-global-toast: 2147483647;
+
+    /* Toast 语义化样式变量 */
+    --toast-radius: 10px;
+    --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+    --toast-info-bg: hsl(213, 100%, 97%);
+    --toast-info-border: hsl(213, 78%, 83%);
+    --toast-info-text: hsl(215, 78%, 28%);
+
+    --toast-warning-bg: hsl(40, 100%, 95%);
+    --toast-warning-border: hsl(38, 90%, 78%);
+    --toast-warning-text: hsl(32, 88%, 27%);
+
+    --toast-error-bg: hsl(4, 100%, 96%);
+    --toast-error-border: hsl(4, 74%, 82%);
+    --toast-error-text: hsl(4, 78%, 34%);
 }
 
 /* =============================================
