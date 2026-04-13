@@ -11,6 +11,7 @@ interface ModalWidgetProps {
     cancelText?: string
     danger?: boolean
     confirmDisabled?: boolean
+    closeOnOverlayClick?: boolean
     onConfirm: () => void
     onCancel: () => void
     children?: ReactNode
@@ -24,6 +25,7 @@ const ModalWidget = ({
     cancelText = '取消',
     danger = false,
     confirmDisabled = false,
+    closeOnOverlayClick = true,
     onConfirm,
     onCancel,
     children
@@ -50,7 +52,7 @@ const ModalWidget = ({
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.15 }}
                     onClick={(event) => {
-                        if (event.target === event.currentTarget) {
+                        if (closeOnOverlayClick && event.target === event.currentTarget) {
                             onCancel()
                         }
                     }}

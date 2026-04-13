@@ -43,8 +43,11 @@ const UserSettingFeature = () => {
         updatePassword,
         logoutAll
     } = useUserSettingAPI()
+    const [modalPhase, setModalPhase] = useState<'input' | 'verify'>('input')
     const [modalType, setModalType] = useState<ModalType>(null)
     const [modalValue, setModalValue] = useState('')
+    const [credentialValue, setCredentialValue] = useState('')
+    const [otpValue, setOtpValue] = useState('')
 
     const lastActiveText = useMemo(() => formatDateTime(lastLoginAt), [lastLoginAt])
     const modalOpen = modalType !== null
@@ -52,7 +55,10 @@ const UserSettingFeature = () => {
     const closeModal = () => {
         if (submitting) return
         setModalType(null)
+        setModalPhase('input')
         setModalValue('')
+        setCredentialValue('')
+        setOtpValue('')
     }
 
     const handleCopyUID = async () => {
@@ -61,31 +67,45 @@ const UserSettingFeature = () => {
 
     const handleOpenEmailModal = () => {
         setModalType('email')
+        setModalPhase('input')
         setModalValue(email === '-' ? '' : email)
+        setCredentialValue('')
+        setOtpValue('')
     }
 
     const handleOpenDisplayNameModal = () => {
         setModalType('display_name')
         setModalValue(displayName === '-' ? '' : displayName)
+        setCredentialValue('')
     }
 
     const handleOpenPasswordModal = () => {
         setModalType('password')
         setModalValue('')
+        setCredentialValue('')
     }
 
     const handleOpenLogoutModal = () => {
         setModalType('logout')
         setModalValue('')
+        setCredentialValue('')
     }
 
     const handleModalConfirm = async () => {
         if (!modalType) return
 
         if (modalType === 'email') {
-            const success = await updateEmail(modalValue)
-            if (success) closeModal()
-            return
+            if (modalPhase === 'input') {
+                const success = await updateEmail(modalValue, credentialValue)
+                if (success) {
+                    setModalPhase('verify')
+                }
+                return
+            } else {
+                const success = await updateEmail(modalValue, credentialValue, otpValue)
+                if (success) closeModal()
+                return
+            }
         }
 
         if (modalType === 'display_name') {
@@ -95,7 +115,7 @@ const UserSettingFeature = () => {
         }
 
         if (modalType === 'password') {
-            const success = await updatePassword(modalValue)
+            const success = await updatePassword(modalValue, credentialValue)
             if (success) closeModal()
             return
         }
@@ -109,29 +129,51 @@ const UserSettingFeature = () => {
         closeModal()
     }
 
-    const modalTitle =
-        modalType === 'email'
-            ? '修改邮箱'
-            : modalType === 'display_name'
-              ? '修改昵称'
-              : modalType === 'password'
-                ? '修改密码'
-                : '登出全部会话'
+    const modalTitleMap: Record<NonNullable<ModalType>, string> = {
+        email: modalPhase === 'verify' ? '验证新邮箱' : '修改邮箱',
+        display_name: '修改昵称',
+        password: '修改密码',
+        logout: '登出全部会话'
+    }
 
-    const modalDescription =
-        modalType === 'email'
-            ? '请输入新的邮箱地址，系统将立即保存。'
-            : modalType === 'display_name'
-              ? '请输入新的显示昵称。'
-              : modalType === 'password'
-                ? '请输入新的密码。'
-                : '确认后会立即使当前账户的所有会话失效。'
+    const modalDescriptionMap: Record<NonNullable<ModalType>, string> = {
+        email: modalPhase === 'verify' ? '验证码已发送至新邮箱，请输入验证码以完成修改。' : '请输入新的邮箱地址。',
+        display_name: '请输入新的显示昵称。',
+        password: '请输入新的密码。',
+        logout: '确认后会立即使当前账户的所有会话失效。'
+    }
 
-    const modalConfirmText = modalType === 'logout' ? (submitting === 'logout' ? '处理中...' : '确认登出') : '保存'
+    const modalPlaceholderMap: Record<NonNullable<ModalType>, string> = {
+        email: '请输入邮箱',
+        display_name: '请输入昵称',
+        password: '请输入新密码',
+        logout: ''
+    }
+
+    const modalConfirmTextMap: Record<NonNullable<ModalType>, string> = {
+        email: modalPhase === 'verify' ? '确认修改' : '发送验证码',
+        display_name: '保存并验证',
+        password: '保存并验证',
+        logout: submitting === 'logout' ? '处理中...' : '确认登出'
+    }
+
+    const modalTitle = modalType ? modalTitleMap[modalType] : ''
+    const modalDescription = modalType ? modalDescriptionMap[modalType] : ''
+    const modalPlaceholder = modalType ? modalPlaceholderMap[modalType] : ''
+
+    // Fallback confirmation text
+    const defaultConfirmText = '保存'
+    const modalConfirmText = modalType ? modalConfirmTextMap[modalType] : defaultConfirmText
+
+    const isLogout = modalType === 'logout'
+    const isEmailVerify = modalType === 'email' && modalPhase === 'verify'
+    const needsCredential = modalType === 'email' || modalType === 'password'
 
     const modalConfirmDisabled =
         !!submitting ||
-        ((modalType === 'email' || modalType === 'display_name' || modalType === 'password') && !modalValue.trim())
+        (isEmailVerify
+            ? !otpValue.trim()
+            : !isLogout && (!modalValue.trim() || (needsCredential && !credentialValue.trim())))
 
     return (
         <Wrapper>
@@ -262,23 +304,39 @@ const UserSettingFeature = () => {
                 cancelText="取消"
                 danger={modalType === 'logout'}
                 confirmDisabled={modalConfirmDisabled}
+                closeOnOverlayClick={false}
                 onConfirm={handleModalConfirm}
                 onCancel={closeModal}
             >
-                {modalType === 'logout' ? null : (
-                    <Input
-                        type={modalType === 'password' ? 'password' : 'text'}
-                        value={modalValue}
-                        placeholder={
-                            modalType === 'email'
-                                ? '请输入邮箱'
-                                : modalType === 'display_name'
-                                  ? '请输入昵称'
-                                  : '请输入新密码'
-                        }
-                        onChange={(event) => setModalValue(event.target.value)}
-                        disabled={!!submitting}
-                    />
+                {modalType === 'logout' ? null : isEmailVerify ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <Input
+                            type="text"
+                            value={otpValue}
+                            placeholder="请输入 6 位邮箱验证码"
+                            onChange={(event) => setOtpValue(event.target.value)}
+                            disabled={!!submitting}
+                        />
+                    </div>
+                ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <Input
+                            type={modalType === 'password' ? 'password' : 'text'}
+                            value={modalValue}
+                            placeholder={modalPlaceholder}
+                            onChange={(event) => setModalValue(event.target.value)}
+                            disabled={!!submitting}
+                        />
+                        {needsCredential ? (
+                            <Input
+                                type="password"
+                                value={credentialValue}
+                                placeholder="请输入当前密码以验证修改"
+                                onChange={(event) => setCredentialValue(event.target.value)}
+                                disabled={!!submitting}
+                            />
+                        ) : null}
+                    </div>
                 )}
             </ModalWidget>
         </Wrapper>

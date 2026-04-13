@@ -66,6 +66,22 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
         }
     } catch (err) {
         console.error('请求发生错误:', err)
-        return { success: false, status: 500 }
+
+        if (axios.isAxiosError<ApiResponse<unknown>>(err)) {
+            const responseStatus = err.response?.status
+            const responseMessage = err.response?.data?.message
+
+            return {
+                success: false,
+                status: responseStatus ?? 500,
+                message: responseMessage || err.message || '请求失败，请稍后重试'
+            }
+        }
+
+        return {
+            success: false,
+            status: 500,
+            message: '请求失败，请稍后重试'
+        }
     }
 }

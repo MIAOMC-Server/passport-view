@@ -4,7 +4,9 @@ import {
     type AuthLogoutResponse,
     authLogoutResponseSchema,
     type AuthMeResponse,
-    authMeResponseSchema
+    authMeResponseSchema,
+    type AuthSettingsResponse,
+    authSettingsResponseSchema
 } from '@schema/api/auth/route.schema'
 import {
     type UserLogin,
@@ -180,7 +182,7 @@ export const getUserSettings = async (options?: { force?: boolean }): Promise<Re
 }
 
 // 更新用户设置（一次仅允许更新一个字段）
-export const updateUserSettings = async (data: UserSettings): Promise<RequestResult<null>> => {
+export const updateUserSettings = async (data: UserSettings): Promise<RequestResult<AuthSettingsResponse | null>> => {
     try {
         const validatedInput = userSettingsSchema.parse(data)
         const result = await requestUtil<unknown>('/auth/settings', {
@@ -189,11 +191,14 @@ export const updateUserSettings = async (data: UserSettings): Promise<RequestRes
         })
 
         if (!result.success) {
-            return result as RequestResult<null>
+            return result as RequestResult<AuthSettingsResponse | null>
         }
 
         clearCurrentSessionCache()
-        return { ...result, data: null }
+
+        // 尝试解析特定返回字段（如 OTP）
+        const parsed = authSettingsResponseSchema.safeParse(result.data)
+        return { ...result, data: parsed.success ? parsed.data : null }
     } catch (error) {
         console.error('更新用户设置失败:', error)
         throw error
