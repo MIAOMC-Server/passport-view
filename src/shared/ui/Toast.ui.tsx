@@ -1,6 +1,6 @@
 import { keyframes } from '@emotion/react'
 import styled from '@emotion/styled'
-import React, { createContext, useCallback, useContext, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 export type ToastType = 'info' | 'warning' | 'error'
 export type ToastPosition =
@@ -122,9 +122,29 @@ const DEFAULT_POSITION: ToastPosition = 'top-center'
 
 export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     const [toasts, setToasts] = useState<ToastItem[]>([])
+    const toastTimersRef = useRef<Map<string, number>>(new Map())
 
-    const hideToast = useCallback((id: string) => {
-        setToasts((prev) => prev.filter((toast) => toast.id !== id))
+    const clearToastTimer = useCallback((id: string) => {
+        const timerId = toastTimersRef.current.get(id)
+        if (timerId !== undefined) {
+            window.clearTimeout(timerId)
+            toastTimersRef.current.delete(id)
+        }
+    }, [])
+
+    const hideToast = useCallback(
+        (id: string) => {
+            clearToastTimer(id)
+            setToasts((prev) => prev.filter((toast) => toast.id !== id))
+        },
+        [clearToastTimer]
+    )
+
+    useEffect(() => {
+        return () => {
+            toastTimersRef.current.forEach((timerId) => window.clearTimeout(timerId))
+            toastTimersRef.current.clear()
+        }
     }, [])
 
     const showToast = useCallback(
@@ -140,10 +160,15 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
             setToasts((prev) => [...prev, toast])
 
             if (toast.duration > 0) {
-                window.setTimeout(() => hideToast(toast.id), toast.duration)
+                clearToastTimer(toast.id)
+                const timerId = window.setTimeout(() => {
+                    toastTimersRef.current.delete(toast.id)
+                    hideToast(toast.id)
+                }, toast.duration)
+                toastTimersRef.current.set(toast.id, timerId)
             }
         },
-        [hideToast]
+        [clearToastTimer, hideToast]
     )
 
     const showInfo = useCallback(

@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { profileTextMap } from '@maps/profile.text.map'
 import { getCurrentSession, logout } from '@utils/api/authAPI'
 import { motion } from 'framer-motion'
@@ -26,7 +27,7 @@ const DashHeader = () => {
     const [userName, setUserName] = useState('未登录')
     const [userAvatar, setUserAvatar] = useState(fallbackAvatar)
     const [userRole, setUserRole] = useState<ProfileRole>('member')
-    const [isScrolled, setIsScrolled] = useState(false)
+    const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
 
@@ -90,19 +91,9 @@ const DashHeader = () => {
         }
         window.addEventListener('primary-profile-changed', handleSessionUpdate)
 
-        const handleScroll = () => {
-            if (window.scrollY > 10) {
-                setIsScrolled(true)
-            } else {
-                setIsScrolled(false)
-            }
-        }
-        window.addEventListener('scroll', handleScroll)
-
         return () => {
             mounted = false
             window.removeEventListener('primary-profile-changed', handleSessionUpdate)
-            window.removeEventListener('scroll', handleScroll)
         }
     }, [])
 
@@ -152,10 +143,6 @@ const DashHeader = () => {
 
                 <DashRight>
                     <ItemWrapper>
-                        {/* <DashRightItem>
-                            <TiSpanner /> 管理员面板
-                        </DashRightItem> */}
-
                         <AvatarWrapper ref={wrapperRef}>
                             <DashRightItem onClick={() => setOpen((prev) => !prev)} style={{ cursor: 'pointer' }}>
                                 <img src={userAvatar} />
@@ -197,14 +184,7 @@ const DashHeader = () => {
                                 >
                                     <FaGear /> 账号设置
                                 </MenuItem>
-                                {/* <MenuItem
-                                    onClick={() => {
-                                        setOpen(false)
-                                        navigate('/admin/overview')
-                                    }}
-                                >
-                                    <TiSpanner /> 管理员面板
-                                </MenuItem> */}
+
                                 <MenuDivider />
                                 <MenuItem className="danger" onClick={handleLogout}>
                                     退出登录

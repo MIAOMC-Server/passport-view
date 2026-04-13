@@ -22,7 +22,7 @@ const MainLayout = () => {
             } catch (error) {
                 if (!mounted) return
                 setAuthStage('unauthenticated')
-                console.log('Auth check failed:', error)
+                console.error('Auth check failed:', error)
             }
         }
         checkAuth()

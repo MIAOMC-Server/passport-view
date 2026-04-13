@@ -1,24 +1,11 @@
 import styled from '@emotion/styled'
+import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 
 const Header = () => {
     const navigate = useNavigate()
-    const [isScrolled, setIsScrolled] = useState(false)
-
-    useEffect(() => {
-        const handleScroll = () => {
-            if (window.scrollY > 10) {
-                setIsScrolled(true)
-            } else {
-                setIsScrolled(false)
-            }
-        }
-
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
+    const isScrolled = useScrollThreshold(10)
 
     return (
         <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
