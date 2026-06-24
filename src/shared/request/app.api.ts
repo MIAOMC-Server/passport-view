@@ -1,6 +1,8 @@
 import type {
     AppCreateResponse,
+    AppDeleteResponse,
     AppListResponse,
+    AppReadResponse,
     AppReadTicketResponse,
     AppRotateSecretResponse
 } from '@schema/api/app/response.schema'
@@ -49,6 +51,21 @@ export const appTransferRequest = async (appId: string, data: AppTransferRequest
 export const appRotateSecretRequest = async (appId: string) => {
     const fetchResult = await requestUtil<AppRotateSecretResponse>(`/app/${appId}/rotate-secret`, {
         method: 'POST'
+    })
+    return fetchResult
+}
+
+export const appReadAppDetailRequest = async (appId: string) => {
+    const fetchResult = await requestUtil<AppReadResponse>(`/app/${appId}`, {
+        method: 'GET'
+    })
+    return fetchResult
+}
+
+export const appDeleteRequest = async (appId: string, otp?: string) => {
+    const fetchResult = await requestUtil<AppDeleteResponse>(`/app/${appId}/delete`, {
+        method: 'POST',
+        body: otp ? { otp } : undefined
     })
     return fetchResult
 }

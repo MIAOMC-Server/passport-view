@@ -15,12 +15,23 @@ import { FaCopy, FaEye, FaPen, FaPlus, FaRotate, FaTrashCan } from 'react-icons/
 import { HiSwitchHorizontal } from 'react-icons/hi'
 import { useOpenPlatformAPI } from './useOpenPlatformAPI'
 
-type ModalType = 'create' | 'created' | 'edit' | 'transfer' | 'rotateSecret' | 'rotated' | 'detail' | null
+type ModalType = 'create' | 'created' | 'edit' | 'transfer' | 'rotateSecret' | 'rotated' | 'detail' | 'delete' | null
 type TransferTargetType = 'email' | 'userId'
 
 const OpenPlatformFeature = () => {
-    const { apps, loading, isMember, isPrimary, fetchAppList, createApp, editApp, transferApp, rotateSecret } =
-        useOpenPlatformAPI()
+    const {
+        apps,
+        loading,
+        isMember,
+        isPrimary,
+        fetchAppList,
+        createApp,
+        editApp,
+        transferApp,
+        rotateSecret,
+        readAppDetail,
+        deleteApp
+    } = useOpenPlatformAPI()
     const { showError, showToast } = useToast()
 
     if (isPrimary === false) return <AccessDeniedWidget />
@@ -204,12 +215,32 @@ const OpenPlatformFeature = () => {
     }
 
     // ---- Delete ----
-    const handleDelete = () => alert('未实现')
+    const handleOpenDelete = (app: AppItem) => {
+        setEditingApp(app)
+        setModalType('delete')
+    }
+
+    const handleDeleteConfirm = async () => {
+        if (!editingApp) return
+        setSubmitting(true)
+        const res = await deleteApp(editingApp.id)
+        setSubmitting(false)
+        if (res.success) {
+            showToast('应用已删除', { type: 'info' })
+            closeModal()
+        } else {
+            showError(res.message || '删除失败，请稍后重试')
+        }
+    }
 
     // ---- Detail ----
-    const handleOpenDetail = (app: AppItem) => {
+    const handleOpenDetail = async (app: AppItem) => {
         setEditingApp(app)
         setModalType('detail')
+        const res = await readAppDetail(app.id)
+        if (res.success && res.data) {
+            setEditingApp(res.data)
+        }
     }
 
     return (
@@ -278,7 +309,11 @@ const OpenPlatformFeature = () => {
                                         >
                                             <HiSwitchHorizontal />
                                         </ActionBtn>
-                                        <ActionBtn variant="dangerGhost" title="删除应用" onClick={handleDelete}>
+                                        <ActionBtn
+                                            variant="dangerGhost"
+                                            title="删除应用"
+                                            onClick={() => handleOpenDelete(app)}
+                                        >
                                             <FaTrashCan />
                                         </ActionBtn>
                                     </>
@@ -421,6 +456,20 @@ const OpenPlatformFeature = () => {
             >
                 <SecretDisplayWidget label="新密钥（请立即保存，关闭后将无法再次查看）" secret={rotatedSecret} />
             </ModalWidget>
+
+            {/* ---- Delete Confirm Modal ---- */}
+            <ModalWidget
+                open={modalType === 'delete'}
+                title="删除应用"
+                description={`确认删除应用「${editingApp?.name ?? ''}」？此操作不可撤销，应用的所有授权关系和数据将被永久删除。`}
+                confirmText={submitting ? '删除中...' : '确认删除'}
+                cancelText="取消"
+                danger
+                confirmDisabled={submitting}
+                closeOnOverlayClick={false}
+                onConfirm={handleDeleteConfirm}
+                onCancel={closeModal}
+            />
 
             {/* ---- Detail Modal ---- */}
             <ModalWidget

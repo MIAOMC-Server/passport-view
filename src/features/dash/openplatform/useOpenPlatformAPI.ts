@@ -1,7 +1,9 @@
 import {
     appCreateRequest,
+    appDeleteRequest,
     appEditRequest,
     appListRequest,
+    appReadAppDetailRequest,
     appRotateSecretRequest,
     appTransferRequest
 } from '@apis/app.api'
@@ -122,6 +124,38 @@ export const useOpenPlatformAPI = () => {
         }
     }, [])
 
+    const readAppDetail = useCallback(async (appId: string) => {
+        setLoading(true)
+        try {
+            const res = await appReadAppDetailRequest(appId)
+            return res
+        } catch (err) {
+            console.error('Read app detail error:', err)
+            return { success: false as const, message: '请求发生错误' }
+        } finally {
+            setLoading(false)
+        }
+    }, [])
+
+    const deleteApp = useCallback(
+        async (appId: string, otp?: string) => {
+            setLoading(true)
+            try {
+                const res = await appDeleteRequest(appId, otp)
+                if (res.success) {
+                    await fetchAppList()
+                }
+                return res
+            } catch (err) {
+                console.error('Delete app error:', err)
+                return { success: false as const, message: '请求发生错误' }
+            } finally {
+                setLoading(false)
+            }
+        },
+        [fetchAppList]
+    )
+
     return {
         apps,
         loading,
@@ -131,6 +165,8 @@ export const useOpenPlatformAPI = () => {
         createApp,
         editApp,
         transferApp,
-        rotateSecret
+        rotateSecret,
+        readAppDetail,
+        deleteApp
     }
 }
