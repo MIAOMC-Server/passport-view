@@ -230,7 +230,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                                 <h4>Passport UID</h4>
                                 <MaskedRow>
                                     {showUid ? (
-                                        <span className="value-text monospace">{props.account.passportUID}</span>
+                                        <span className="value-text">{props.account.passportUID}</span>
                                     ) : (
                                         <MaskedDots />
                                     )}
@@ -555,6 +555,7 @@ const ProfileItemsList = styled.div`
     gap: 8px;
     width: 100%;
     box-sizing: border-box;
+    background-color: var(--color-card-bg);
 `
 
 const EmptyProfiles = styled.div`
