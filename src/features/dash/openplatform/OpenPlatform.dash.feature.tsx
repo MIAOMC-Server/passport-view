@@ -5,7 +5,6 @@ import { Button } from '@ui/Button.ui'
 import { useToast } from '@ui/Toast.ui'
 import ModalWidget from '@widgets/common/Modal.widget'
 import TipsWidget from '@widgets/common/Tips.widget'
-import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
 import AppCardWidget, { ActionBtn } from '@widgets/dash/openplatform/AppCard.dash.widget'
 import AppInfoFormWidget from '@widgets/dash/openplatform/AppInfoForm.dash.widget'
 import SecretDisplayWidget from '@widgets/dash/openplatform/SecretDisplay.dash.widget'
@@ -23,7 +22,6 @@ const OpenPlatformFeature = () => {
         apps,
         loading,
         isMember,
-        isPrimary,
         fetchAppList,
         createApp,
         editApp,
@@ -33,8 +31,6 @@ const OpenPlatformFeature = () => {
         deleteApp
     } = useOpenPlatformAPI()
     const { showError, showToast } = useToast()
-
-    if (isPrimary === false) return <AccessDeniedWidget />
 
     const [modalType, setModalType] = useState<ModalType>(null)
     const [editingApp, setEditingApp] = useState<AppItem | null>(null)
@@ -47,6 +43,7 @@ const OpenPlatformFeature = () => {
     const [createIcon, setCreateIcon] = useState('')
     const [createScopes, setCreateScopes] = useState<string[]>([])
     const [createPairwise, setCreatePairwise] = useState(true)
+    const [createCallbackUrls, setCreateCallbackUrls] = useState<string[]>([])
     const [createdAppId, setCreatedAppId] = useState('')
     const [createdSecret, setCreatedSecret] = useState('')
 
@@ -55,6 +52,7 @@ const OpenPlatformFeature = () => {
     const [editDesc, setEditDesc] = useState('')
     const [editIcon, setEditIcon] = useState('')
     const [editAppUrl, setEditAppUrl] = useState('')
+    const [editCallbackUrls, setEditCallbackUrls] = useState<string[]>([])
 
     // Transfer
     const [transferType, setTransferType] = useState<TransferTargetType>('email')
@@ -78,12 +76,14 @@ const OpenPlatformFeature = () => {
         setCreateIcon('')
         setCreateScopes([])
         setCreatePairwise(true)
+        setCreateCallbackUrls([])
         setCreatedAppId('')
         setCreatedSecret('')
         setEditName('')
         setEditDesc('')
         setEditIcon('')
         setEditAppUrl('')
+        setEditCallbackUrls([])
         setTransferType('email')
         setTransferValue('')
         setTransferPassword('')
@@ -110,7 +110,8 @@ const OpenPlatformFeature = () => {
             url: new URL(createUrl).toString(),
             icon_url: createIcon.trim() || undefined,
             scopes: createScopes.length > 0 ? createScopes : ['passport:profile:basic'],
-            pairwise: createPairwise
+            pairwise: createPairwise,
+            callback_urls: createCallbackUrls.length > 0 ? createCallbackUrls : undefined
         }
         const res = await createApp(payload)
         setSubmitting(false)
@@ -131,13 +132,19 @@ const OpenPlatformFeature = () => {
         setEditDesc(app.description ?? '')
         setEditIcon(app.app_icon ?? '')
         setEditAppUrl(app.app_url ?? '')
+        const existingCallbackUrls = Array.isArray(app.options?.callback_urls)
+            ? (app.options.callback_urls as string[])
+            : Array.isArray(app.options?.callbackUrls)
+              ? (app.options.callbackUrls as string[])
+              : []
+        setEditCallbackUrls(existingCallbackUrls)
         setModalType('edit')
     }
 
     const handleEditConfirm = async () => {
         if (!editingApp) return
 
-        const patch: Record<string, string> = {}
+        const patch: Record<string, unknown> = {}
         if (editName.trim() && editName.trim() !== editingApp.name) patch.name = editName.trim()
         if (editDesc.trim() && editDesc.trim() !== (editingApp.description ?? '')) patch.description = editDesc.trim()
         if (editIcon.trim() && editIcon.trim() !== (editingApp.app_icon ?? '')) patch.icon_url = editIcon.trim()
@@ -150,6 +157,17 @@ const OpenPlatformFeature = () => {
                 return
             }
         }
+        const existingCallbackUrls = Array.isArray(editingApp.options?.callback_urls)
+            ? (editingApp.options.callback_urls as string[])
+            : Array.isArray(editingApp.options?.callbackUrls)
+              ? (editingApp.options.callbackUrls as string[])
+              : []
+        const callbackUrlsChanged =
+            JSON.stringify(existingCallbackUrls.slice().sort()) !== JSON.stringify(editCallbackUrls.slice().sort())
+        if (callbackUrlsChanged) {
+            patch.callback_urls = editCallbackUrls
+        }
+
         if (Object.keys(patch).length === 0) {
             showError('没有检测到任何修改')
             return
@@ -350,6 +368,8 @@ const OpenPlatformFeature = () => {
                     onScopesChange={setCreateScopes}
                     pairwise={createPairwise}
                     onPairwiseChange={setCreatePairwise}
+                    callbackUrls={createCallbackUrls}
+                    onCallbackUrlsChange={setCreateCallbackUrls}
                     disabled={submitting}
                 />
             </ModalWidget>
@@ -403,6 +423,8 @@ const OpenPlatformFeature = () => {
                     onUrlChange={setEditAppUrl}
                     icon={editIcon}
                     onIconChange={setEditIcon}
+                    callbackUrls={editCallbackUrls}
+                    onCallbackUrlsChange={setEditCallbackUrls}
                     disabled={submitting}
                 />
             </ModalWidget>
@@ -505,6 +527,25 @@ const OpenPlatformFeature = () => {
                         <DetailRow>
                             <DetailLabel>回调地址 (App URL)</DetailLabel>
                             <DetailValue>{editingApp.app_url || '-'}</DetailValue>
+                        </DetailRow>
+                        <DetailRow>
+                            <DetailLabel>回调白名单 (Callback URLs)</DetailLabel>
+                            {(() => {
+                                const cbUrls = Array.isArray(editingApp.options?.callback_urls)
+                                    ? (editingApp.options.callback_urls as string[])
+                                    : Array.isArray(editingApp.options?.callbackUrls)
+                                      ? (editingApp.options.callbackUrls as string[])
+                                      : []
+                                return cbUrls.length > 0 ? (
+                                    <ScopeGroup>
+                                        {cbUrls.map((u) => (
+                                            <ScopeTag key={u}>{u}</ScopeTag>
+                                        ))}
+                                    </ScopeGroup>
+                                ) : (
+                                    <DetailValue>-</DetailValue>
+                                )
+                            })()}
                         </DetailRow>
                         <DetailRow>
                             <DetailLabel>Pairwise 标识</DetailLabel>

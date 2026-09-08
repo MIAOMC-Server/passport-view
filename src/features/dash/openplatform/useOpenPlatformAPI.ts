@@ -7,38 +7,16 @@ import {
     appRotateSecretRequest,
     appTransferRequest
 } from '@apis/app.api'
-import { userGetMeRequest } from '@apis/user.api'
+import { useUserSession } from '@context/UserSession.context'
 import type { AppItem } from '@schema/api/app/response.schema'
 import type { AppCreateRequest, AppEditRequest, AppTransferRequest } from '@schema/app.schema'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 export const useOpenPlatformAPI = () => {
     const [apps, setApps] = useState<AppItem[]>([])
     const [loading, setLoading] = useState(false)
-    const [isMember, setIsMember] = useState<boolean | null>(null)
-    const [isPrimary, setIsPrimary] = useState<boolean | null>(null)
-
-    useEffect(() => {
-        let mounted = true
-
-        const fetchUser = async () => {
-            try {
-                const res = await userGetMeRequest()
-                if (!mounted) return
-                if (res.success && res.data) {
-                    setIsMember(res.data.user.global_role.toLowerCase() === 'member')
-                    setIsPrimary(res.data.is_primary)
-                }
-            } catch (err) {
-                console.error('Fetch user role error:', err)
-            }
-        }
-
-        fetchUser()
-        return () => {
-            mounted = false
-        }
-    }, [])
+    const { user, isPrimary } = useUserSession()
+    const isMember = user ? user.global_role.toLowerCase() === 'member' : false
 
     const fetchAppList = useCallback(async () => {
         setLoading(true)

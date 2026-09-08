@@ -1,7 +1,8 @@
 import styled from '@emotion/styled'
 import { Input } from '@ui/Input.ui'
 import ScopeSelector from '@widgets/dash/openplatform/ScopeSelector.dash.widget'
-import { FaAlignLeft, FaGlobe, FaImage, FaTag } from 'react-icons/fa6'
+import { useState } from 'react'
+import { FaAlignLeft, FaGlobe, FaImage, FaLink, FaTag, FaTrashCan } from 'react-icons/fa6'
 
 interface AppInfoFormWidgetProps {
     mode: 'create' | 'edit'
@@ -17,6 +18,8 @@ interface AppInfoFormWidgetProps {
     onScopesChange?: (v: string[]) => void
     pairwise?: boolean
     onPairwiseChange?: (v: boolean) => void
+    callbackUrls?: string[]
+    onCallbackUrlsChange?: (urls: string[]) => void
     disabled?: boolean
 }
 
@@ -34,8 +37,34 @@ const AppInfoFormWidget = ({
     onScopesChange,
     pairwise,
     onPairwiseChange,
+    callbackUrls,
+    onCallbackUrlsChange,
     disabled = false
 }: AppInfoFormWidgetProps) => {
+    const [newCallbackUrl, setNewCallbackUrl] = useState('')
+
+    const handleAddCallbackUrl = () => {
+        const trimmed = newCallbackUrl.trim()
+        if (!trimmed || !onCallbackUrlsChange) return
+        try {
+            new URL(trimmed)
+        } catch {
+            return
+        }
+
+        const current = callbackUrls ?? []
+        if (current.includes(trimmed)) return
+        if (current.length >= 20) return
+
+        onCallbackUrlsChange([...current, trimmed])
+        setNewCallbackUrl('')
+    }
+
+    const handleRemoveCallbackUrl = (idx: number) => {
+        if (!onCallbackUrlsChange || !callbackUrls) return
+        onCallbackUrlsChange(callbackUrls.filter((_, i) => i !== idx))
+    }
+
     return (
         <FormBody>
             <Section>
@@ -99,6 +128,58 @@ const AppInfoFormWidget = ({
                             disabled={disabled}
                         />
                     </Field>
+                    {onCallbackUrlsChange && (
+                        <Field>
+                            <FieldLabel>
+                                <FaLink />
+                                回调白名单 (Callback URLs) <Optional>最多 20 个</Optional>
+                            </FieldLabel>
+                            <CallbackDesc>
+                                用于 OAuth redirect_uri 白名单校验，Ticket 生成时 redirect_url 必须匹配列表之一。
+                            </CallbackDesc>
+                            {callbackUrls && callbackUrls.length > 0 && (
+                                <CallbackList>
+                                    {callbackUrls.map((cbUrl, idx) => (
+                                        <CallbackItem key={idx}>
+                                            <span className="cb-url">{cbUrl}</span>
+                                            <RemoveBtn
+                                                type="button"
+                                                onClick={() => handleRemoveCallbackUrl(idx)}
+                                                disabled={disabled}
+                                                title="移除此回调"
+                                            >
+                                                <FaTrashCan />
+                                            </RemoveBtn>
+                                        </CallbackItem>
+                                    ))}
+                                </CallbackList>
+                            )}
+                            {(!callbackUrls || callbackUrls.length < 20) && (
+                                <AddCallbackRow>
+                                    <Input
+                                        type="url"
+                                        value={newCallbackUrl}
+                                        placeholder="https://example.com/oauth/callback"
+                                        onChange={(e) => setNewCallbackUrl(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault()
+                                                handleAddCallbackUrl()
+                                            }
+                                        }}
+                                        disabled={disabled}
+                                    />
+                                    <AddBtn
+                                        type="button"
+                                        onClick={handleAddCallbackUrl}
+                                        disabled={disabled || !newCallbackUrl.trim()}
+                                    >
+                                        添加
+                                    </AddBtn>
+                                </AddCallbackRow>
+                            )}
+                        </Field>
+                    )}
                 </FieldGroup>
             </Section>
 
@@ -197,6 +278,86 @@ const Optional = styled.span`
     color: var(--color-font-secondary);
     font-size: var(--font-size-2xsmall);
     font-weight: normal;
+`
+
+const CallbackDesc = styled.p`
+    margin: 0 0 4px 0;
+    font-size: var(--font-size-2xsmall);
+    color: var(--color-font-secondary);
+    line-height: 1.4;
+`
+
+const CallbackList = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+`
+
+const CallbackItem = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background-color: var(--color-card-secondary-bg);
+    border: 1px solid var(--color-label-border);
+    border-radius: 6px;
+    font-size: var(--font-size-2xsmall);
+    color: var(--color-font-regular);
+
+    .cb-url {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        word-break: break-all;
+    }
+`
+
+const RemoveBtn = styled.button`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--color-font-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    margin-left: 8px;
+
+    &:hover {
+        color: var(--color-danger);
+        background-color: rgba(239, 68, 68, 0.1);
+    }
+`
+
+const AddCallbackRow = styled.div`
+    display: flex;
+    gap: 8px;
+    align-items: center;
+`
+
+const AddBtn = styled.button`
+    padding: 8px 14px;
+    font-size: var(--font-size-small);
+    border-radius: 8px;
+    border: 1px solid var(--color-primary-500);
+    background-color: var(--color-primary-500);
+    color: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 `
 
 const PairwiseCard = styled.div`
