@@ -76,12 +76,21 @@ const userSettingsUpdatedSchema = z.object({
     updated: z.literal(true)
 })
 
+/** 值未变化（如提交与当前相同的邮箱/昵称） */
+const userSettingsNoChangeSchema = z.object({
+    updated: z.literal(false)
+})
+
 /** 已发送 OTP 验证码 */
 const userSettingsOTPSchema = z.object({
     sent_otp: z.literal(true)
 })
 
-/** 更新用户设置返回：更新成功 或 OTP 已发送 */
-export const userSettingsResponseSchema = z.union([userSettingsUpdatedSchema, userSettingsOTPSchema])
+/** 更新用户设置返回：更新成功 或 值未变化 或 OTP 已发送 */
+export const userSettingsResponseSchema = z.union([
+    userSettingsUpdatedSchema,
+    userSettingsNoChangeSchema,
+    userSettingsOTPSchema
+])
 
 export type UserSettingsResponse = z.infer<typeof userSettingsResponseSchema>

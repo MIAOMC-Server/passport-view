@@ -36,6 +36,16 @@ const getFriendlyErrorMessage = (err: unknown, fallback: string) => {
     return fallback
 }
 
+/**
+ * 判断后端是否返回「值未变化」（updated: false），此时不应视为成功提交。
+ */
+const isNoChangeResponse = (res: { success: boolean; data?: unknown }): boolean =>
+    res.success &&
+    !!res.data &&
+    typeof res.data === 'object' &&
+    'updated' in res.data &&
+    (res.data as { updated?: unknown }).updated === false
+
 export const useUserSettingAPI = () => {
     const { user, loading: sessionLoading, refresh: refreshSession } = useUserSession()
     const [submitting, setSubmitting] = useState<SubmittingField>(null)
@@ -107,6 +117,14 @@ export const useUserSettingAPI = () => {
                     return false
                 }
 
+                // 值未变化（如邮箱与当前邮箱相同）→ 提示并停留在当前阶段，避免误进验证码阶段
+                if (isNoChangeResponse(res)) {
+                    const message = '没有检测到任何修改'
+                    setError(message)
+                    showError(message, { position: 'top-center' })
+                    return false
+                }
+
                 // 第一阶段：后端返回 sent_otp 表示验证码已发送，切到验证阶段
                 if (!otp && res.data && 'sent_otp' in res.data && res.data.sent_otp) {
                     return true
@@ -153,6 +171,14 @@ export const useUserSettingAPI = () => {
                     return false
                 }
 
+                // 值未变化（如昵称与当前相同）→ 提示并停留，不视为成功
+                if (isNoChangeResponse(res)) {
+                    const message = '没有检测到任何修改'
+                    setError(message)
+                    showError(message, { position: 'top-center' })
+                    return false
+                }
+
                 await refreshSession()
                 return true
             } catch (err) {
@@ -187,6 +213,14 @@ export const useUserSettingAPI = () => {
                 })
                 if (!res.success) {
                     const message = res.message || '更新密码失败'
+                    setError(message)
+                    showError(message, { position: 'top-center' })
+                    return false
+                }
+
+                // 值未变化 → 提示并停留，不视为成功
+                if (isNoChangeResponse(res)) {
+                    const message = '没有检测到任何修改'
                     setError(message)
                     showError(message, { position: 'top-center' })
                     return false
