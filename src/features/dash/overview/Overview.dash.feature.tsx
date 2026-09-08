@@ -156,63 +156,48 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                 </div>
                 <div style={{ gridColumn: 'span 2', display: 'flex' }}>
                     <ProfilePreviewCard title="我的身份">
-                        <ProfileList>
-                            {props.profile.profiles.length === 0 ? (
-                                <EmptyProfiles>暂无绑定身份</EmptyProfiles>
-                            ) : (
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>身份</th>
-                                            <th>UUID</th>
-                                            <th>状态</th>
-                                            <th>角色</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {props.profile.profiles.map((profile) => (
-                                            <tr key={profile.uuid}>
-                                                <td>
-                                                    <ProfileIdentityCell>
-                                                        <img src={profile.avatar_url} alt={profile.name} />
-                                                        <span className="name">{profile.name}</span>
-                                                        {profile.is_primary && (
-                                                            <span className="primary-tag">主要身份</span>
-                                                        )}
-                                                    </ProfileIdentityCell>
-                                                </td>
-                                                <td>
-                                                    <UUIDCopyChip
-                                                        type="button"
-                                                        onClick={() => handleCopyUUID(profile.uuid)}
-                                                        title={`点击复制完整 UUID: ${profile.uuid}`}
-                                                        className={copiedUuid === profile.uuid ? 'copied' : ''}
-                                                    >
-                                                        <span className="uuid-text">
-                                                            {formatShortUUID(profile.uuid)}
-                                                        </span>
-                                                        {copiedUuid === profile.uuid ? (
-                                                            <FaCheck className="copy-icon check" />
-                                                        ) : (
-                                                            <FaRegCopy className="copy-icon" />
-                                                        )}
-                                                    </UUIDCopyChip>
-                                                </td>
-                                                <td>
-                                                    <StatusBadge className={profile.status}>
-                                                        <span className="dot" />
-                                                        <span>{profileTextMap.status[profile.status]}</span>
-                                                    </StatusBadge>
-                                                </td>
-                                                <td>
-                                                    <RoleCell>{profileTextMap.role[profile.role]}</RoleCell>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            )}
-                        </ProfileList>
+                        {props.profile.profiles.length === 0 ? (
+                            <EmptyProfiles>暂无绑定身份</EmptyProfiles>
+                        ) : (
+                            <ProfileItemsList>
+                                {props.profile.profiles.map((profile) => (
+                                    <ProfileRowItem key={profile.uuid}>
+                                        <ProfileItemLeft>
+                                            <ProfileAvatar src={profile.avatar_url} alt={profile.name} />
+                                            <ProfileInfoCol>
+                                                <ProfileTitleRow>
+                                                    <span className="profile-name">{profile.name}</span>
+                                                    {profile.is_primary && <PrimaryPill>主要身份</PrimaryPill>}
+                                                </ProfileTitleRow>
+                                                <UUIDCopyChip
+                                                    type="button"
+                                                    onClick={() => handleCopyUUID(profile.uuid)}
+                                                    title={`点击复制完整 UUID: ${profile.uuid}`}
+                                                    className={copiedUuid === profile.uuid ? 'copied' : ''}
+                                                >
+                                                    <span className="uuid-text">
+                                                        {formatShortUUID(profile.uuid)}
+                                                    </span>
+                                                    {copiedUuid === profile.uuid ? (
+                                                        <FaCheck className="copy-icon check" />
+                                                    ) : (
+                                                        <FaRegCopy className="copy-icon" />
+                                                    )}
+                                                </UUIDCopyChip>
+                                            </ProfileInfoCol>
+                                        </ProfileItemLeft>
+
+                                        <ProfileItemRight>
+                                            <StatusBadge className={profile.status}>
+                                                <span className="dot" />
+                                                <span>{profileTextMap.status[profile.status]}</span>
+                                            </StatusBadge>
+                                            <RoleTag>{profileTextMap.role[profile.role]}</RoleTag>
+                                        </ProfileItemRight>
+                                    </ProfileRowItem>
+                                ))}
+                            </ProfileItemsList>
+                        )}
                     </ProfilePreviewCard>
                 </div>
                 <div style={{ gridColumn: 'span 1', display: 'flex' }}>
@@ -427,7 +412,7 @@ const MaskedRow = styled.div`
 
         &.masked {
             font-size: var(--font-size-small);
-            letter-spacing: 2.5px;
+            letter-spacing: 0.5px;
             color: var(--color-font-secondary);
             line-height: 1.2;
         }
@@ -513,71 +498,13 @@ const ProfilePreviewCard = styled(DashCard)`
     display: flex;
 `
 
-const ProfileList = styled.div`
-    margin-top: 18px;
-    background-color: var(--color-card-secondary-bg);
-    padding: 14px 16px;
-    border-radius: 8px;
-    height: 100%;
+const ProfileItemsList = styled.div`
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--color-card-border);
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-
-        thead tr {
-            border-bottom: 1px solid var(--color-divider);
-        }
-
-        th {
-            font-size: var(--font-size-small);
-            color: var(--color-font-secondary);
-            font-weight: var(--font-weight-bold);
-            padding: 8px 10px;
-            text-align: left;
-            white-space: nowrap;
-
-            &:first-of-type {
-                padding-left: 6px;
-            }
-            &:last-of-type {
-                padding-right: 6px;
-                text-align: right;
-            }
-        }
-
-        td {
-            padding: 10px 10px;
-            font-size: var(--font-size-small);
-            color: var(--color-font-regular);
-            white-space: nowrap;
-            vertical-align: middle;
-
-            &:first-of-type {
-                padding-left: 6px;
-            }
-            &:last-of-type {
-                padding-right: 6px;
-                text-align: right;
-            }
-        }
-
-        tbody tr {
-            border-radius: 6px;
-            transition: background-color 0.15s ease;
-            color: var(--color-font-regular);
-            border-bottom: 1px solid var(--color-divider);
-
-            &:last-of-type {
-                border-bottom: none;
-            }
-
-            &:hover {
-                background-color: var(--color-card-bg);
-            }
-        }
-    }
 `
 
 const EmptyProfiles = styled.div`
@@ -587,51 +514,91 @@ const EmptyProfiles = styled.div`
     font-size: var(--font-size-small);
 `
 
-const ProfileIdentityCell = styled.div`
-    display: inline-flex;
+const ProfileRowItem = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background-color: var(--color-card-secondary-bg);
+    border: 1px solid var(--color-card-border);
+    transition: all 0.15s ease;
+
+    &:hover {
+        background-color: var(--color-card-bg);
+        border-color: var(--color-label-border);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+`
+
+const ProfileItemLeft = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+`
+
+const ProfileAvatar = styled.img`
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    object-fit: cover;
+`
+
+const ProfileInfoCol = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+`
+
+const ProfileTitleRow = styled.div`
+    display: flex;
     align-items: center;
     gap: 8px;
-    white-space: nowrap;
+    flex-wrap: wrap;
 
-    img {
-        width: 26px;
-        height: 26px;
-        border-radius: 6px;
-        flex-shrink: 0;
-        object-fit: cover;
-    }
-
-    .name {
-        font-weight: 500;
+    .profile-name {
         font-size: var(--font-size-small);
-        color: var(--color-font-black);
+        font-weight: 600;
+        color: var(--color-font-regular);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
+`
 
-    .primary-tag {
-        font-size: 11px;
-        font-weight: 500;
-        padding: 1px 6px;
-        border-radius: 4px;
-        background-color: rgba(235, 115, 66, 0.12);
-        color: var(--color-font-emphasis, #eb7342);
-        border: 1px solid rgba(235, 115, 66, 0.25);
-        line-height: 1.3;
-    }
+const PrimaryPill = styled.span`
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background-color: rgba(235, 115, 66, 0.12);
+    color: var(--color-font-emphasis, #eb7342);
+    border: 1px solid rgba(235, 115, 66, 0.25);
+    line-height: 1.3;
+    white-space: nowrap;
 `
 
 const UUIDCopyChip = styled.button`
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 8px;
+    gap: 5px;
+    padding: 1px 6px;
     border-radius: 4px;
     background-color: var(--color-card-bg);
     border: 1px solid var(--color-card-border);
     cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
     color: var(--color-font-secondary);
     font-family: var(--font-family-monospace);
     font-size: var(--font-size-xsmall);
     transition: all 0.15s ease;
+    text-align: left;
     user-select: none;
 
     .uuid-text {
@@ -665,6 +632,14 @@ const UUIDCopyChip = styled.button`
         border-color: rgba(34, 197, 94, 0.3);
         color: #16a34a;
     }
+`
+
+const ProfileItemRight = styled.div`
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
 `
 
 const StatusBadge = styled.span`
@@ -704,11 +679,10 @@ const StatusBadge = styled.span`
     }
 `
 
-const RoleCell = styled.span`
-    display: inline-block;
-    white-space: nowrap;
+const RoleTag = styled.span`
     font-size: var(--font-size-xsmall);
     color: var(--color-font-secondary);
+    white-space: nowrap;
 `
 
 const StateCardContent = styled.div`
