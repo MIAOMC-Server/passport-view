@@ -14,9 +14,6 @@ export const UserDashRoutes = [
         children: [
             { index: true, element: <Navigate to="overview" replace /> },
             { path: 'overview', Component: OverviewPage },
-            { path: 'profile', Component: ProfilePage },
-            { path: 'open-platform', Component: OpenPlatformPage },
-            { path: 'usrSettings', Component: UserSettingPage },
             {
                 path: 'profile',
                 element: (
