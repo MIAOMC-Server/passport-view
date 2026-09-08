@@ -1,9 +1,12 @@
+import { useUserSession } from '@context/UserSession.context'
 import styled from '@emotion/styled'
 import { StopIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import TipsWidget from '@widgets/common/Tips.widget'
 
 const AccessDeniedWidget = () => {
+    const { logout } = useUserSession()
+
     return (
         <Wrapper>
             <TipsWidget
@@ -15,6 +18,9 @@ const AccessDeniedWidget = () => {
             <Title>操作受限</Title>
             <Description>当前会话为次要会话或受限会话，请使用密码登录或使用主要游戏身份访问鉴权链接</Description>
             <StyledButton variant="ghost">退出登录</StyledButton>
+            <StyledButton variant="ghost" onClick={logout}>
+                退出登录
+            </StyledButton>
         </Wrapper>
     )
 }
