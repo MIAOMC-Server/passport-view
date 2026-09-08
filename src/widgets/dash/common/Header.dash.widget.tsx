@@ -1,47 +1,23 @@
-import { authLogoutRequest } from '@apis/auth.api'
-import { userGetMeRequest } from '@apis/user.api'
+import { useUserSession } from '@context/UserSession.context'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
-import { profileTextMap, type ProfileRole } from '@maps/profile.text.map'
-import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
+import { profileTextMap } from '@maps/profile.text.map'
 import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
 import { MdDashboard } from 'react-icons/md'
 import { RiAppsFill, RiDashboardHorizontalFill } from 'react-icons/ri'
 import { NavLink, useNavigate } from 'react-router'
 
-const fallbackAvatar = DEFAULT_AVATAR_URL
-
-const normalizeRole = (role: string | undefined): ProfileRole => {
-    if (!role) return 'MEMBER'
-    const upper = role.toUpperCase()
-    if (upper === 'MEMBER' || upper === 'MODERATOR' || upper === 'STAFF' || upper === 'OWNER') {
-        return upper as ProfileRole
-    }
-    return 'MEMBER'
-}
-
 const DashHeader = () => {
     const [open, setOpen] = useState(false)
-    const [userName, setUserName] = useState('未登录')
-    const [userAvatar, setUserAvatar] = useState(fallbackAvatar)
-    const [userRole, setUserRole] = useState<ProfileRole>('MEMBER')
+    const { activeAvatar, activeDisplayName, activeRole, isPrimary, logout } = useUserSession()
     const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
 
     const handleLogout = async () => {
-        try {
-            const res = await authLogoutRequest()
-            if (!res.success) {
-                console.error('Logout failed:', res.message)
-            }
-        } catch (error) {
-            console.error('Logout error:', error)
-        } finally {
-            setOpen(false)
-            navigate('/login', { replace: true })
-        }
+        setOpen(false)
+        await logout()
     }
 
     useEffect(() => {
@@ -52,85 +28,6 @@ const DashHeader = () => {
         }
         document.addEventListener('mousedown', handleOutsideClick)
         return () => document.removeEventListener('mousedown', handleOutsideClick)
-    }, [])
-
-    useEffect(() => {
-        let mounted = true
-
-        const fetchCurrentUser = async () => {
-            try {
-                const res = await userGetMeRequest()
-                if (!mounted || !res.success || !res.data) return
-
-                const authData = res.data
-                let displayProfile = {
-                    display_name: '-',
-                    display_avatar: DEFAULT_AVATAR_URL,
-                    role: 'member'
-                }
-
-                if (authData.is_primary) {
-                    let hasSelectedProfile = false
-                    if (authData.session?.profile_id) hasSelectedProfile = true
-
-                    if (hasSelectedProfile) {
-                        displayProfile.role =
-                            authData.session?.associated_player?.player_role || authData.user.global_role || 'member'
-                        displayProfile.display_avatar = authData.session?.associated_player?.player_name
-                            ? getProfileAvatar(authData.session.associated_player.player_name)
-                            : DEFAULT_AVATAR_URL
-                        displayProfile.display_name =
-                            authData.session?.associated_player?.player_name ||
-                            authData.user.display_name ||
-                            authData.user.username ||
-                            '未登录'
-                    } else {
-                        const primaryProfile = authData.profiles.find((p) => p.is_primary)
-
-                        displayProfile.role = primaryProfile?.player?.role || authData.user.global_role || 'member'
-                        displayProfile.display_avatar = primaryProfile?.player?.player_name
-                            ? getProfileAvatar(primaryProfile?.player?.player_name)
-                            : DEFAULT_AVATAR_URL
-                        displayProfile.display_name = authData.user.display_name || authData.user.username || '未登录'
-                    }
-                } else {
-                    displayProfile.display_name =
-                        authData.session?.associated_player?.player_name ||
-                        authData.user.display_name ||
-                        authData.user.username ||
-                        '未登录'
-                    displayProfile.display_avatar = authData.session?.associated_player?.player_name
-                        ? getProfileAvatar(authData.session.associated_player.player_name)
-                        : DEFAULT_AVATAR_URL
-                    displayProfile.role =
-                        authData.session?.associated_player?.player_role || authData.user.global_role || 'member'
-                }
-
-                if (authData.user.display_name === authData.user.username) {
-                    setUserName('请设置昵称')
-                } else {
-                    setUserName(displayProfile.display_name)
-                }
-
-                setUserRole(normalizeRole(displayProfile?.role || authData.user.global_role))
-                setUserAvatar(displayProfile.display_avatar || fallbackAvatar)
-            } catch (error) {
-                console.error('Fetch header user info error:', error)
-            }
-        }
-
-        fetchCurrentUser()
-
-        // 监听自定义事件，如果别的模块（例如身份管理）修改了 primary，我们重新获取刷新一次顶栏并跳过缓存
-        const handleSessionUpdate = () => {
-            fetchCurrentUser()
-        }
-        window.addEventListener('primary-profile-changed', handleSessionUpdate)
-
-        return () => {
-            mounted = false
-            window.removeEventListener('primary-profile-changed', handleSessionUpdate)
-        }
     }, [])
 
     return (
@@ -167,17 +64,23 @@ const DashHeader = () => {
                     <ItemWrapper>
                         <AvatarWrapper ref={wrapperRef}>
                             <DashRightItem onClick={() => setOpen((prev) => !prev)} style={{ cursor: 'pointer' }}>
-                                <img src={userAvatar} />
-                                {userName}
+                                <img src={activeAvatar} alt={activeDisplayName} />
+                                <span className="user-name">{activeDisplayName}</span>
+                                <ModeBadge variant={isPrimary ? 'full' : 'restricted'}>
+                                    {isPrimary ? '完全模式' : '受限模式'}
+                                </ModeBadge>
                             </DashRightItem>
 
                             <DropdownMenu className={open ? 'show' : ''}>
                                 <MenuUser>
-                                    <img src={userAvatar} />
+                                    <img src={activeAvatar} alt={activeDisplayName} />
                                     <div>
-                                        <div className="name">{userName}</div>
-                                        <div className="label">
-                                            <Label>{profileTextMap.role[userRole]}</Label>
+                                        <div className="name">{activeDisplayName}</div>
+                                        <div className="labels">
+                                            <Label>{profileTextMap.role[activeRole]}</Label>
+                                            <ModeBadge variant={isPrimary ? 'full' : 'restricted'}>
+                                                {isPrimary ? '完全模式' : '受限模式'}
+                                            </ModeBadge>
                                         </div>
                                     </div>
                                 </MenuUser>
@@ -238,7 +141,7 @@ const DropdownMenu = styled.div`
     position: absolute;
     top: calc(100% + 18px);
     right: 0;
-    width: 200px;
+    width: 220px;
     background-color: var(--color-header-bg);
     border: 1px solid var(--color-label-border);
     border-radius: 12px;
@@ -268,8 +171,8 @@ const MenuUser = styled.div`
     padding: 8px 10px 12px;
 
     img {
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
         border-radius: 16%;
         flex-shrink: 0;
     }
@@ -278,12 +181,18 @@ const MenuUser = styled.div`
         font-size: var(--font-size-regular);
         font-weight: var(--font-weight-bold);
         color: var(--color-font-black);
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .label {
-        font-size: var(--font-size-small);
-        color: var(--color-label);
-        margin-top: 2px;
+    .labels {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        flex-wrap: wrap;
     }
 `
 
@@ -329,8 +238,8 @@ const Label = styled.span`
     color: var(--color-label);
     background-color: var(--color-label-bg);
     border: 1px solid var(--color-label-border);
-    padding: 4px 12px;
-    border-radius: 8px;
+    padding: 2px 8px;
+    border-radius: 6px;
     width: fit-content;
 
     &.primary {
@@ -338,10 +247,35 @@ const Label = styled.span`
     }
 `
 
+const ModeBadge = styled.span<{ variant: 'full' | 'restricted' }>`
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-2xsmall);
+    font-weight: var(--font-weight-bold);
+    padding: 2px 7px;
+    border-radius: 6px;
+    line-height: 1.3;
+    user-select: none;
+    white-space: nowrap;
+
+    ${({ variant }) =>
+        variant === 'full'
+            ? `
+        background-color: rgba(34, 197, 94, 0.12);
+        color: #16a34a;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    `
+            : `
+        background-color: rgba(245, 158, 11, 0.12);
+        color: #d97706;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    `}
+`
+
 const DashRightItem = styled.div`
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-size: var(--font-size-regular);
     color: var(--color-font-regular);
     font-weight: var(--font-weight-regular);
@@ -351,6 +285,13 @@ const DashRightItem = styled.div`
         width: 32px;
         height: 32px;
         border-radius: 16%;
+    }
+
+    .user-name {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     svg {
@@ -429,8 +370,6 @@ const HeaderWrapper = styled.div`
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
 `
-
-// Just in case styles or padding need adjusted because it's fixed now
 
 const HeaderContainer = styled.div`
     display: flex;
