@@ -4,7 +4,6 @@ import { Button } from '@ui/Button.ui'
 import { useToast } from '@ui/Toast.ui'
 import type { ReactNode } from 'react'
 import { useCallback, useRef, useState } from 'react'
-import { FaCode, FaRegCopy } from 'react-icons/fa6'
 import { FaCheck, FaCode, FaRegCopy } from 'react-icons/fa6'
 
 interface AppCardWidgetProps {
@@ -54,14 +53,9 @@ const AppCardWidget = ({ app, actions }: AppCardWidgetProps) => {
     return (
         <Card>
             <CardTop>
-                <CardHeader>
                 <HeaderLeft>
                     <IconWrapper>{app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <FaCode />}</IconWrapper>
                     <NameGroup>
-                        <AppName>{app.name}</AppName>
-                        <StatusBadge className={normalizeStatus(app.status)}>
-                            {statusLabelMap[normalizeStatus(app.status)]}
-                        </StatusBadge>
                         <TitleRow>
                             <AppName title={app.name}>{app.name}</AppName>
                             <StatusBadge className={normalizeStatus(app.status)}>
@@ -79,10 +73,6 @@ const AppCardWidget = ({ app, actions }: AppCardWidgetProps) => {
                             {copied ? <FaCheck className="copy-icon check" /> : <FaRegCopy className="copy-icon" />}
                         </AppIdChip>
                     </NameGroup>
-                    <CopyButton onClick={handleCopyId} title="复制 App ID" copied={copied}>
-                        <FaRegCopy />
-                    </CopyButton>
-                </CardHeader>
                 </HeaderLeft>
             </CardTop>
 
@@ -133,10 +123,8 @@ const CardTop = styled.div`
     width: 100%;
 `
 
-const CardHeader = styled.div`
 const HeaderLeft = styled.div`
     display: flex;
-    align-items: center;
     align-items: flex-start;
     gap: 14px;
     min-width: 0;
@@ -156,8 +144,6 @@ const IconWrapper = styled.div`
     overflow: hidden;
 
     svg {
-        width: 24px;
-        height: 24px;
         width: 22px;
         height: 22px;
         color: var(--color-font-secondary);
@@ -187,8 +173,6 @@ const TitleRow = styled.div`
 
 const AppName = styled.h4`
     margin: 0;
-    font-size: var(--font-size-regular);
-    font-weight: var(--font-weight-bold);
     font-size: 16px;
     font-weight: 600;
     color: var(--color-font-regular);
@@ -200,11 +184,6 @@ const AppName = styled.h4`
 `
 
 const StatusBadge = styled.span`
-    font-size: var(--font-size-2xsmall);
-    font-weight: var(--font-weight-bold);
-    padding: 3px 10px;
-    border-radius: 20px;
-    width: fit-content;
     font-size: 11px;
     font-weight: 600;
     padding: 2px 8px;
@@ -231,26 +210,15 @@ const StatusBadge = styled.span`
     }
 `
 
-const CopyButton = styled.button<{ copied: boolean }>`
-    background: none;
-    border: 1px solid var(--color-card-border);
 const AppIdChip = styled.button`
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 2px 8px;
     border-radius: 6px;
-    padding: 6px;
     background-color: rgba(0, 0, 0, 0.04);
     border: 1px solid transparent;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: auto;
-    flex-shrink: 0;
-    color: ${({ copied }) => (copied ? 'var(--color-label-success)' : 'var(--color-font-secondary)')};
-    transition: all 0.2s ease;
     width: fit-content;
     max-width: 100%;
     color: var(--color-font-secondary);
@@ -284,8 +252,6 @@ const AppIdChip = styled.button`
 
     &:hover {
         background-color: var(--color-card-bg);
-        border-color: var(--color-primary-500);
-        color: var(--color-primary-500);
         border-color: var(--color-label-border);
         color: var(--color-font-regular);
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
@@ -296,9 +262,6 @@ const AppIdChip = styled.button`
         }
     }
 
-    svg {
-        width: 14px;
-        height: 14px;
     &.copied {
         background-color: rgba(34, 197, 94, 0.1);
         border-color: rgba(34, 197, 94, 0.25);

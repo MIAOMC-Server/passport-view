@@ -334,12 +334,12 @@ const RecentActivityCard = styled(DashCard)`
 `
 
 const ProfileList = styled.div`
-    margin-top: 18px;
+    margin-top: 20px;
     background-color: var(--color-card-secondary-bg);
-    padding: 16px;
-    border-radius: 8px;
+    padding: 16px 20px;
+    border-radius: 10px;
     height: 100%;
-    overflow-x: auto;
+    overflow: hidden;
     box-sizing: border-box;
 
     table {
@@ -351,20 +351,36 @@ const ProfileList = styled.div`
         }
 
         th {
-            font-size: var(--font-size-small);
+            font-size: 13px;
             color: var(--color-font-secondary);
             font-weight: var(--font-weight-bold);
-            padding: 8px 12px;
+            padding: 10px 14px;
             text-align: left;
             white-space: nowrap;
+
+            &:first-of-type {
+                padding-left: 4px;
+            }
+            &:last-of-type {
+                padding-right: 4px;
+                text-align: right;
+            }
         }
 
         td {
-            padding: 10px 12px;
+            padding: 16px 14px;
             font-size: var(--font-size-regular);
             color: var(--color-font-regular);
             white-space: nowrap;
             vertical-align: middle;
+
+            &:first-of-type {
+                padding-left: 4px;
+            }
+            &:last-of-type {
+                padding-right: 4px;
+                text-align: right;
+            }
         }
 
         tbody tr {
@@ -387,40 +403,42 @@ const ProfileList = styled.div`
 const ProfileIdentityCell = styled.div`
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     white-space: nowrap;
 
     img {
-        width: 24px;
-        height: 24px;
-        border-radius: 4px;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
         flex-shrink: 0;
     }
 
     .name {
-        font-weight: var(--font-weight-medium);
-        color: var(--color-font-black);
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--color-font-regular);
     }
 
     .primary-tag {
         font-size: 11px;
+        font-weight: 500;
         padding: 1px 6px;
         border-radius: 6px;
         background-color: rgba(235, 115, 66, 0.12);
         color: var(--color-font-emphasis, #eb7342);
         border: 1px solid rgba(235, 115, 66, 0.25);
-        line-height: 1.3;
+        line-height: 1.4;
     }
 `
 
 const UUIDCell = styled.code`
     display: inline-block;
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--color-font-secondary);
     background-color: rgba(0, 0, 0, 0.04);
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
     white-space: nowrap;
     letter-spacing: -0.2px;
     user-select: all;
@@ -430,10 +448,10 @@ const StatusBadge = styled.span`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-medium);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
     white-space: nowrap;
 
     .dot {
