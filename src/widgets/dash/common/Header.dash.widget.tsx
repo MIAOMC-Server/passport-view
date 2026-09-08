@@ -4,12 +4,15 @@ import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { profileTextMap } from '@maps/profile.text.map'
 import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
+import { HiShieldCheck } from 'react-icons/hi2'
 import { MdDashboard } from 'react-icons/md'
 import { RiAppsFill, RiDashboardHorizontalFill } from 'react-icons/ri'
 import { NavLink, useNavigate } from 'react-router'
+import ElevateModal from './ElevateModal.widget'
 
 const DashHeader = () => {
     const [open, setOpen] = useState(false)
+    const [elevateOpen, setElevateOpen] = useState(false)
     const { activeAvatar, activeDisplayName, activeRole, isPrimary, logout } = useUserSession()
     const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
@@ -76,11 +79,37 @@ const DashHeader = () => {
                                         <div className="name">{activeDisplayName}</div>
                                         <div className="labels">
                                             <Label>{profileTextMap.role[activeRole]}</Label>
-                                            {!isPrimary && <ModeBadge variant="restricted">受限模式</ModeBadge>}
+                                            {!isPrimary && (
+                                                <ModeBadge
+                                                    variant="restricted"
+                                                    onClick={() => {
+                                                        setOpen(false)
+                                                        setElevateOpen(true)
+                                                    }}
+                                                    style={{ cursor: 'pointer' }}
+                                                    title="点击进行提权登录"
+                                                >
+                                                    受限模式
+                                                </ModeBadge>
+                                            )}
                                         </div>
                                     </div>
                                 </MenuUser>
                                 <MenuDivider />
+                                {!isPrimary && (
+                                    <>
+                                        <MenuItem
+                                            className="elevate"
+                                            onClick={() => {
+                                                setOpen(false)
+                                                setElevateOpen(true)
+                                            }}
+                                        >
+                                            <HiShieldCheck /> 提权登录
+                                        </MenuItem>
+                                        <MenuDivider />
+                                    </>
+                                )}
                                 <MenuItem
                                     onClick={() => {
                                         setOpen(false)
@@ -123,6 +152,7 @@ const DashHeader = () => {
                     </ItemWrapper>
                 </DashRight>
             </HeaderContainer>
+            <ElevateModal open={elevateOpen} onClose={() => setElevateOpen(false)} />
         </HeaderWrapper>
     )
 }
@@ -224,6 +254,22 @@ const MenuItem = styled.div`
         color: #e05252;
         &:hover {
             background-color: rgba(224, 82, 82, 0.08);
+        }
+    }
+
+    &.elevate {
+        color: var(--color-primary-700);
+        font-weight: 500;
+        background-color: var(--color-primary-light);
+
+        svg {
+            opacity: 1;
+            color: var(--color-primary-500);
+        }
+
+        &:hover {
+            background-color: var(--color-primary-selected);
+            color: var(--color-primary-700);
         }
     }
 `

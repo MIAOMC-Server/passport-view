@@ -51,7 +51,18 @@ const healthStatusTextMap = {
     critical: '异常'
 }
 
-const MASKED_DOTS = '••••••••'
+const MaskedDots = () => (
+    <MaskedDotsContainer aria-label="已隐藏" title="已隐藏">
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+        <span className="dot" />
+    </MaskedDotsContainer>
+)
 
 const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
     const { showToast } = useToast()
@@ -175,9 +186,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                                                     title={`点击复制完整 UUID: ${profile.uuid}`}
                                                     className={copiedUuid === profile.uuid ? 'copied' : ''}
                                                 >
-                                                    <span className="uuid-text">
-                                                        {formatShortUUID(profile.uuid)}
-                                                    </span>
+                                                    <span className="uuid-text">{formatShortUUID(profile.uuid)}</span>
                                                     {copiedUuid === profile.uuid ? (
                                                         <FaCheck className="copy-icon check" />
                                                     ) : (
@@ -212,18 +221,19 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                         <PrimaryProfileCard>
                             <div className="profile">
                                 <img src={primaryAvatar} alt="Profile Image" />
-                                {primaryProfile?.name || '未设置主要身份'}
+                                <span className="profile-name">{primaryProfile?.name || '未设置主要身份'}</span>
                             </div>
-                            <Label className="primary">主要身份</Label>
+                            <PrimaryBadge>主要身份</PrimaryBadge>
                         </PrimaryProfileCard>
-                        <Splitter />
                         <AccountInfoContent>
                             <AccountInfoItems>
                                 <h4>Passport UID</h4>
                                 <MaskedRow>
-                                    <span className={`value-text ${showUid ? 'monospace' : 'masked'}`}>
-                                        {showUid ? props.account.passportUID : MASKED_DOTS}
-                                    </span>
+                                    {showUid ? (
+                                        <span className="value-text monospace">{props.account.passportUID}</span>
+                                    ) : (
+                                        <MaskedDots />
+                                    )}
                                     <ActionBtnGroup>
                                         <IconButton
                                             type="button"
@@ -248,9 +258,11 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             <AccountInfoItems>
                                 <h4>绑定邮箱</h4>
                                 <MaskedRow>
-                                    <span className={`value-text ${showEmail ? '' : 'masked'}`}>
-                                        {showEmail ? props.account.email : MASKED_DOTS}
-                                    </span>
+                                    {showEmail ? (
+                                        <span className="value-text">{props.account.email}</span>
+                                    ) : (
+                                        <MaskedDots />
+                                    )}
                                     <ActionBtnGroup>
                                         <IconButton
                                             type="button"
@@ -278,14 +290,14 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </AccountInfoItems>
                             <AccountInfoItems>
                                 <h4>全局角色</h4>
-                                <p>{profileTextMap.role[props.session.globalRole]}</p>
+                                <RoleDisplay>{profileTextMap.role[props.session.globalRole]}</RoleDisplay>
                             </AccountInfoItems>
                             <Splitter />
                         </AccountInfoContent>
-                        <TowStepInfo>
+                        <TwoStepInfo>
                             <p>二步验证</p>
-                            <Label>功能未完成</Label>
-                        </TowStepInfo>
+                            <TwoStepBadge>功能未完成</TwoStepBadge>
+                        </TwoStepInfo>
                     </AccountInfoCard>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
@@ -302,91 +314,136 @@ export default OverviewFeature
 // Styled Components
 // ============================================================
 
-const TowStepInfo = styled.div`
+const MaskedDotsContainer = styled.span`
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+    vertical-align: middle;
+    padding: 3px 0;
+    user-select: none;
+
+    .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background-color: var(--color-font-secondary);
+        opacity: 0.65;
+        flex-shrink: 0;
+    }
+`
+
+const TwoStepInfo = styled.div`
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    padding-top: 2px;
 
     p {
         margin: 0;
-        font-size: var(--font-size-regular);
+        font-size: var(--font-size-small);
         color: var(--color-font-regular);
+        font-weight: 500;
     }
 `
 
-const Label = styled.span`
-    display: flex;
-    font-size: var(--font-size-small);
-    color: var(--color-label);
-    background-color: var(--color-label-bg);
-    border: 1px solid var(--color-label-border);
-    padding: 4px 12px;
-    border-radius: 10px;
+const TwoStepBadge = styled.span`
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-xsmall);
+    color: var(--color-font-secondary);
+    background-color: var(--color-card-secondary-bg);
+    border: 1px solid var(--color-card-border);
+    padding: 2px 8px;
+    border-radius: 6px;
+    line-height: 1.3;
+`
 
-    &.primary {
-        color: var(--color-font-emphasis);
-    }
+const PrimaryBadge = styled.span`
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-xsmall);
+    font-weight: 500;
+    color: var(--color-primary-700);
+    background-color: var(--color-primary-light);
+    border: 1px solid var(--color-primary-200);
+    padding: 2px 8px;
+    border-radius: 6px;
+    line-height: 1.3;
+    white-space: nowrap;
+`
+
+const RoleDisplay = styled.p`
+    margin: 0;
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    color: var(--color-font-black);
 `
 
 const PrimaryProfileCard = styled.div`
-    margin: 8px 0;
+    margin: 4px 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 12px;
-    font-size: var(--font-size-regular);
-    color: var(--color-font-regular);
-    font-weight: var(--font-weight-regular);
+    background-color: var(--color-card-secondary-bg);
+    border: 1px solid var(--color-card-border);
+    padding: 12px 14px;
+    border-radius: 10px;
     transition: all 0.2s ease;
 
     .profile {
         display: flex;
         align-items: center;
-
-        font-size: var(--font-size-small);
-        color: var(--color-font-regular);
-        font-weight: var(--font-weight-regular);
-        transition: all 0.2s ease;
+        gap: 10px;
+        min-width: 0;
 
         img {
-            width: 28px;
-            height: 28px;
-            border-radius: 16%;
-            margin-right: 8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
             object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .profile-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-font-black);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     }
-
-    background-color: var(--color-card-secondary-bg);
-    padding: 16px 12px;
-    border-radius: 8px;
 `
 
 const Splitter = styled.hr`
     width: 100%;
     border: none;
     border-top: 1px solid var(--color-divider);
-    margin: 8px 0;
+    margin: 14px 0;
 `
 
 const AccountInfoItems = styled.div`
     display: flex;
     flex-direction: column;
+    margin-bottom: 14px;
 
     h4 {
-        margin: 0;
-        font-size: var(--font-size-regular);
-        font-weight: var(--font-weight-regular);
+        margin: 0 0 5px 0;
+        font-size: var(--font-size-xsmall);
+        font-weight: 500;
         color: var(--color-font-secondary);
+        letter-spacing: 0.2px;
     }
 
     p {
-        margin: 6px 0 16px 0;
-        font-size: var(--font-size-regular);
-        font-weight: var(--font-weight-regular);
+        margin: 0;
+        font-size: var(--font-size-small);
+        font-weight: 500;
         color: var(--color-font-black);
+        line-height: 1.4;
     }
 `
 
@@ -394,12 +451,12 @@ const MaskedRow = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 6px 0 16px 0;
+    min-height: 26px;
     gap: 8px;
 
     .value-text {
-        font-size: var(--font-size-regular);
-        font-weight: var(--font-weight-regular);
+        font-size: var(--font-size-small);
+        font-weight: 500;
         color: var(--color-font-black);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -407,14 +464,7 @@ const MaskedRow = styled.div`
 
         &.monospace {
             font-family: var(--font-family-monospace);
-            font-size: var(--font-size-small);
-        }
-
-        &.masked {
-            font-size: var(--font-size-small);
-            letter-spacing: 0.5px;
-            color: var(--color-font-secondary);
-            line-height: 1.2;
+            font-size: 13px;
         }
     }
 `

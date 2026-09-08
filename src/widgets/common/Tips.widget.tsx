@@ -36,7 +36,7 @@ const FloatingWrapper = styled.div`
     top: 72px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 1000;
+    z-index: 90;
 
     display: flex;
     flex-direction: column;
