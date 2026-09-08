@@ -66,9 +66,7 @@ const DashHeader = () => {
                             <DashRightItem onClick={() => setOpen((prev) => !prev)} style={{ cursor: 'pointer' }}>
                                 <img src={activeAvatar} alt={activeDisplayName} />
                                 <span className="user-name">{activeDisplayName}</span>
-                                <ModeBadge variant={isPrimary ? 'full' : 'restricted'}>
-                                    {isPrimary ? '完全模式' : '受限模式'}
-                                </ModeBadge>
+                                {!isPrimary && <ModeBadge variant="restricted">受限模式</ModeBadge>}
                             </DashRightItem>
 
                             <DropdownMenu className={open ? 'show' : ''}>
@@ -78,9 +76,7 @@ const DashHeader = () => {
                                         <div className="name">{activeDisplayName}</div>
                                         <div className="labels">
                                             <Label>{profileTextMap.role[activeRole]}</Label>
-                                            <ModeBadge variant={isPrimary ? 'full' : 'restricted'}>
-                                                {isPrimary ? '完全模式' : '受限模式'}
-                                            </ModeBadge>
+                                            {!isPrimary && <ModeBadge variant="restricted">受限模式</ModeBadge>}
                                         </div>
                                     </div>
                                 </MenuUser>
