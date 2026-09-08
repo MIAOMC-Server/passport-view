@@ -225,6 +225,7 @@ const FormBody = styled.div`
     display: flex;
     flex-direction: column;
     gap: 20px;
+    gap: 22px;
 `
 
 const Section = styled.div`
@@ -237,21 +238,36 @@ const SectionTitle = styled.h4`
     margin: 0;
     font-size: var(--font-size-xsmall);
     font-weight: var(--font-weight-bold);
+    font-size: 12px;
+    font-weight: 600;
     color: var(--color-font-secondary);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background-color: var(--color-divider, rgba(0, 0, 0, 0.06));
+    }
 `
 
 const FieldGroup = styled.div`
     display: flex;
     flex-direction: column;
     gap: 14px;
+    gap: 16px;
 `
 
 const Field = styled.div`
     display: flex;
     flex-direction: column;
     gap: 6px;
+    gap: 7px;
 `
 
 const FieldLabel = styled.label`
@@ -260,31 +276,46 @@ const FieldLabel = styled.label`
     gap: 6px;
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 500;
     color: var(--color-font-regular);
+    line-height: 1.4;
 
     svg {
         width: 12px;
         height: 12px;
+        width: 13px;
+        height: 13px;
         color: var(--color-font-secondary);
+        opacity: 0.85;
     }
 `
 
 const Required = styled.span`
     color: var(--color-danger);
     font-size: var(--font-size-2xsmall);
+    font-size: 13px;
+    margin-left: 2px;
+    font-weight: bold;
 `
 
 const Optional = styled.span`
     color: var(--color-font-secondary);
     font-size: var(--font-size-2xsmall);
+    font-size: 12px;
     font-weight: normal;
+    margin-left: 4px;
 `
 
 const CallbackDesc = styled.p`
     margin: 0 0 4px 0;
     font-size: var(--font-size-2xsmall);
+    margin: 0 0 6px 0;
+    font-size: 12.5px;
     color: var(--color-font-secondary);
     line-height: 1.4;
+    line-height: 1.5;
 `
 
 const CallbackList = styled.div`
@@ -299,10 +330,14 @@ const CallbackItem = styled.div`
     align-items: center;
     justify-content: space-between;
     padding: 6px 10px;
+    padding: 7px 12px;
     background-color: var(--color-card-secondary-bg);
     border: 1px solid var(--color-label-border);
     border-radius: 6px;
     font-size: var(--font-size-2xsmall);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
     color: var(--color-font-regular);
 
     .cb-url {
@@ -336,32 +371,48 @@ const RemoveBtn = styled.button`
 const AddCallbackRow = styled.div`
     display: flex;
     gap: 8px;
+    gap: 10px;
     align-items: center;
 `
 
 const AddBtn = styled.button`
     padding: 8px 14px;
     font-size: var(--font-size-small);
+    height: 40px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    font-weight: 500;
     border-radius: 8px;
     border: 1px solid var(--color-primary-500);
     background-color: var(--color-primary-500);
     color: #fff;
+    background-color: rgba(235, 115, 66, 0.08);
+    color: var(--color-primary-500);
     cursor: pointer;
     flex-shrink: 0;
     transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
     &:hover:not(:disabled) {
         opacity: 0.9;
+        background-color: var(--color-primary-500);
+        color: #fff;
     }
 
     &:disabled {
         opacity: 0.5;
         cursor: not-allowed;
+        border-color: var(--color-label-border);
+        background-color: var(--color-card-secondary-bg);
+        color: var(--color-font-secondary);
     }
 `
 
 const PairwiseCard = styled.div`
     padding: 12px 14px;
+    padding: 14px 16px;
     border-radius: 8px;
     border: 1px solid var(--color-label-border);
     background-color: var(--color-card-secondary-bg);
@@ -393,11 +444,15 @@ const PairwiseText = styled.div`
 const PairwiseTitle = styled.span`
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
+    font-size: 13.5px;
+    font-weight: 500;
     color: var(--color-font-regular);
 `
 
 const PairwiseDesc = styled.span`
     font-size: var(--font-size-2xsmall);
+    font-size: 12px;
     color: var(--color-font-secondary);
     line-height: 1.4;
+    line-height: 1.5;
 `

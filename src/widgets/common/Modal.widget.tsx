@@ -104,6 +104,7 @@ const Overlay = styled(motion.div)`
     z-index: 1200;
     background: rgba(7, 10, 18, 0.52);
     backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.48);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -112,6 +113,7 @@ const Overlay = styled(motion.div)`
 
 const Panel = styled(motion.div)<{ $wide?: boolean }>`
     width: ${(p) => (p.$wide ? 'min(640px, 100%)' : 'min(420px, 100%)')};
+    width: ${(p) => (p.$wide ? 'min(640px, 100%)' : 'min(440px, 100%)')};
     border-radius: 16px;
     border: 1px solid var(--color-label-border);
     background: var(--color-card-bg);
@@ -119,12 +121,19 @@ const Panel = styled(motion.div)<{ $wide?: boolean }>`
         0 12px 32px rgba(0, 0, 0, 0.12),
         0 2px 6px rgba(0, 0, 0, 0.04);
     padding: 24px;
+        0 20px 48px -12px rgba(0, 0, 0, 0.18),
+        0 4px 16px rgba(0, 0, 0, 0.06);
+    padding: 28px;
+    box-sizing: border-box;
 `
 
 const Title = styled.h3`
     margin: 0;
     font-size: var(--font-size-large);
     font-weight: var(--font-weight-bold);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
     color: var(--color-font-regular);
 `
 
@@ -137,10 +146,12 @@ const Description = styled.p`
 
 const Body = styled.div`
     margin-top: 20px;
+    margin-top: 22px;
 `
 
 const Actions = styled.div`
     margin-top: 24px;
+    margin-top: 28px;
     display: flex;
     justify-content: flex-end;
     gap: 12px;
