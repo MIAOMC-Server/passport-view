@@ -1,4 +1,5 @@
 import { authCheckRequest } from '@apis/auth.api'
+import { UserSessionProvider } from '@context/UserSession.context'
 import styled from '@emotion/styled'
 import { DashContainer } from '@ui/Container.ui'
 import Footer from '@widgets/common/Footer.widget'
@@ -43,17 +44,19 @@ const DashLayout = () => {
     }
 
     return (
-        <MainLayoutWrapper>
-            <DashHeader />
-            <LayoutContainer>
-                <OutletWrapper key={location.pathname}>
-                    <Suspense fallback={null}>{outlet}</Suspense>
-                </OutletWrapper>
-            </LayoutContainer>
-            <FooterWrapper>
-                <Footer />
-            </FooterWrapper>
-        </MainLayoutWrapper>
+        <UserSessionProvider>
+            <MainLayoutWrapper>
+                <DashHeader />
+                <LayoutContainer>
+                    <OutletWrapper key={location.pathname}>
+                        <Suspense fallback={null}>{outlet}</Suspense>
+                    </OutletWrapper>
+                </LayoutContainer>
+                <FooterWrapper>
+                    <Footer />
+                </FooterWrapper>
+            </MainLayoutWrapper>
+        </UserSessionProvider>
     )
 }
 

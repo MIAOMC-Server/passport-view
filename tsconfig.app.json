@@ -36,7 +36,8 @@
             "@schema/*": ["./src/shared/schema/*"],
             "@utils/*": ["./src/shared/utils/*"],
             "@maps/*": ["./src/shared/maps/*"],
-            "@apis/*": ["./src/shared/request/*"]
+            "@apis/*": ["./src/shared/request/*"],
+            "@context/*": ["./src/shared/context/*"]
         }
     },
     "include": ["src/**/*"],

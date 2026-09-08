@@ -1,5 +1,14 @@
 export type ProfileRole = 'MEMBER' | 'MODERATOR' | 'STAFF' | 'OWNER'
 
+export const normalizeRole = (role: string | undefined): ProfileRole => {
+    if (!role) return 'MEMBER'
+    const upper = role.toUpperCase()
+    if (upper === 'MEMBER' || upper === 'MODERATOR' || upper === 'STAFF' || upper === 'OWNER') {
+        return upper as ProfileRole
+    }
+    return 'MEMBER'
+}
+
 export const profileTextMap = {
     status: {
         normal: '正常',
