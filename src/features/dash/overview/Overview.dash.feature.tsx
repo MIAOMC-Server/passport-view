@@ -53,6 +53,12 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
     const fallbackAvatar = 'https://i1.mcobj.com/imgb/u1/20260518_6a0ac80501a8f.png'
     const primaryAvatar = primaryProfile?.avatar_url?.trim() ? primaryProfile.avatar_url : fallbackAvatar
 
+    const formatDate = (val: Date | string | undefined) => {
+        if (!val || val === '-') return '-'
+        const d = val instanceof Date ? val : new Date(val)
+        return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleString()
+    }
+
     return (
         <Wrapper>
             <Container>
@@ -124,12 +130,25 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                                 <tbody>
                                     {props.profile.profiles.map((profile) => (
                                         <tr key={profile.uuid}>
-                                            <td>{profile.name}</td>
-                                            <td>{profile.uuid}</td>
-                                            <td className={classNameColorMap[profile.status]}>
-                                                {profileTextMap.status[profile.status]}
+                                            <td>
+                                                <ProfileIdentityCell>
+                                                    <img src={profile.avatar_url} alt={profile.name} />
+                                                    <span className="name">{profile.name}</span>
+                                                    {profile.is_primary && <span className="primary-tag">主要</span>}
+                                                </ProfileIdentityCell>
                                             </td>
-                                            <td>{profileTextMap.role[profile.role]}</td>
+                                            <td>
+                                                <UUIDCell title={profile.uuid}>{profile.uuid}</UUIDCell>
+                                            </td>
+                                            <td>
+                                                <StatusBadge className={profile.status}>
+                                                    <span className="dot" />
+                                                    <span>{profileTextMap.status[profile.status]}</span>
+                                                </StatusBadge>
+                                            </td>
+                                            <td>
+                                                <RoleCell>{profileTextMap.role[profile.role]}</RoleCell>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -165,7 +184,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </AccountInfoItems>
                             <AccountInfoItems>
                                 <h4>注册日期</h4>
-                                <p>{props.account.createdAt.toLocaleString()}</p>
+                                <p>{formatDate(props.account.createdAt)}</p>
                             </AccountInfoItems>
                             <AccountInfoItems>
                                 <h4>全局角色</h4>
@@ -320,6 +339,8 @@ const ProfileList = styled.div`
     padding: 16px;
     border-radius: 8px;
     height: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
 
     table {
         width: 100%;
@@ -330,25 +351,123 @@ const ProfileList = styled.div`
         }
 
         th {
-            font-size: var(--font-size-regular);
+            font-size: var(--font-size-small);
             color: var(--color-font-secondary);
             font-weight: var(--font-weight-bold);
             padding: 8px 12px;
             text-align: left;
+            white-space: nowrap;
         }
 
         td {
             padding: 10px 12px;
             font-size: var(--font-size-regular);
             color: var(--color-font-regular);
+            white-space: nowrap;
+            vertical-align: middle;
         }
 
         tbody tr {
             border-radius: 6px;
             transition: background-color 0.15s;
             color: var(--color-font-regular);
+            border-bottom: 1px solid var(--color-divider);
+
+            &:last-of-type {
+                border-bottom: none;
+            }
+
+            &:hover {
+                background-color: var(--color-card-bg);
+            }
         }
     }
+`
+
+const ProfileIdentityCell = styled.div`
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+
+    img {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .name {
+        font-weight: var(--font-weight-medium);
+        color: var(--color-font-black);
+    }
+
+    .primary-tag {
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background-color: rgba(235, 115, 66, 0.12);
+        color: var(--color-font-emphasis, #eb7342);
+        border: 1px solid rgba(235, 115, 66, 0.25);
+        line-height: 1.3;
+    }
+`
+
+const UUIDCell = styled.code`
+    display: inline-block;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    font-size: 13px;
+    color: var(--color-font-secondary);
+    background-color: rgba(0, 0, 0, 0.04);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+    user-select: all;
+`
+
+const StatusBadge = styled.span`
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+
+    .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    &.normal {
+        background-color: rgba(34, 197, 94, 0.12);
+        color: #16a34a;
+        .dot {
+            background-color: #16a34a;
+        }
+    }
+
+    &.suspended,
+    &.banned,
+    &.warning,
+    &.critical {
+        background-color: rgba(239, 68, 68, 0.12);
+        color: #dc2626;
+        .dot {
+            background-color: #dc2626;
+        }
+    }
+`
+
+const RoleCell = styled.span`
+    display: inline-block;
+    white-space: nowrap;
+    font-size: var(--font-size-small);
+    color: var(--color-font-regular);
 `
 
 const ProfilePreviewCard = styled(DashCard)`

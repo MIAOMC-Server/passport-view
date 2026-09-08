@@ -129,7 +129,7 @@ const ProfileCardWidget = ({
             <Splitter />
             <ProfileCreateTime>
                 <p>首次创建时间</p>
-                <p>{profile.created_at.toLocaleString()}</p>
+                <p>{new Date(profile.created_at).toLocaleString()}</p>
             </ProfileCreateTime>
             <ProfileBtnGroup>
                 <StyledBtn
@@ -246,10 +246,10 @@ const ProfileBasicInfo = styled.div`
                 color: var(--color-font-secondary);
                 font-weight: var(--font-weight-regular);
 
-                display: -webkit-box;
-                -webkit-line-clamp: 1;
-                -webkit-box-orient: vertical;
+                white-space: nowrap;
                 overflow: hidden;
+                text-overflow: ellipsis;
+                font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
             }
         }
     }
@@ -293,6 +293,9 @@ const ProfileContainer = styled.div`
 `
 
 const Label = styled.span`
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
     font-size: var(--font-size-small);
     color: var(--color-label);
     background-color: var(--color-label-bg);
