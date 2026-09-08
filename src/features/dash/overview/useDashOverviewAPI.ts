@@ -1,7 +1,7 @@
 import { profileListRequest } from '@apis/profile.api'
-import { userGetMeRequest } from '@apis/user.api'
+import { useUserSession } from '@context/UserSession.context'
 import type { OverviewFeatureProps } from '@features/dash/overview/Overview.dash.feature'
-import type { ProfileRole } from '@maps/profile.text.map'
+import { normalizeRole } from '@maps/profile.text.map'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -40,16 +40,8 @@ const normalizeCreatedAt = (value: unknown): number => {
     return Date.now()
 }
 
-const normalizeRole = (role: string | undefined): ProfileRole => {
-    if (!role) return 'MEMBER'
-    const upper = role.toUpperCase()
-    if (upper === 'MEMBER' || upper === 'MODERATOR' || upper === 'STAFF' || upper === 'OWNER') {
-        return upper as ProfileRole
-    }
-    return 'MEMBER'
-}
-
-const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
+export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
+    const { user, isPrimary } = useUserSession()
     const [stage, setStage] = useState<OverviewStage>('idle')
     const [error, setError] = useState<string | null>(null)
     const [data, setData] = useState<OverviewFeatureProps>(emptyOverviewData)
@@ -62,7 +54,7 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
             setError(null)
 
             try {
-                const [profileRes, meRes] = await Promise.all([profileListRequest(), userGetMeRequest()])
+                const profileRes = await profileListRequest()
 
                 const profiles = profileRes.success && Array.isArray(profileRes.data) ? profileRes.data : []
                 const mappedProfiles = profiles.map((profile) => {
@@ -87,23 +79,21 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
 
                 const hasAbnormalProfile = mappedProfiles.some((profile) => profile.status !== 'normal')
 
-                const authData = meRes.success && meRes.data ? meRes.data : null
-
                 const nextData: OverviewFeatureProps = {
                     profile: {
                         healthStatus: hasAbnormalProfile ? 'critical' : 'normal',
                         profiles: mappedProfiles
                     },
                     account: {
-                        passportUID: authData?.user.username ?? '-',
-                        email: authData?.user.email ?? '-',
-                        createdAt: authData?.user.created_at ?? '-',
+                        passportUID: user?.username ?? '-',
+                        email: user?.email ?? '-',
+                        createdAt: user?.created_at ?? '-',
                         twoStepVerificationEnabled: false
                     },
                     session: {
-                        isPrimary: authData?.is_primary ?? false,
-                        lastLogin: authData?.user.last_login_at ?? '-',
-                        globalRole: normalizeRole(authData?.user.global_role)
+                        isPrimary,
+                        lastLogin: user?.last_login_at ?? '-',
+                        globalRole: normalizeRole(user?.global_role)
                     }
                 }
 
@@ -122,7 +112,7 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
         return () => {
             mounted = false
         }
-    }, [])
+    }, [isPrimary, user])
 
     return useMemo(() => ({ stage, data, error }), [stage, data, error])
 }

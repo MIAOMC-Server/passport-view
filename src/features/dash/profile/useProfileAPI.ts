@@ -1,32 +1,13 @@
 import { profileChangePrimaryRequest, profileListRequest } from '@apis/profile.api'
-import { userGetMeRequest } from '@apis/user.api'
+import { useUserSession } from '@context/UserSession.context'
 import type { ProfileItem } from '@schema/api/profile/response.schema'
 import type { ProfileChangePrimaryRequest } from '@schema/profile.schema'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 export const useProfileAPI = () => {
     const [profiles, setProfiles] = useState<ProfileItem[]>([])
     const [loading, setLoading] = useState(false)
-    const [isPrimary, setIsPrimary] = useState<boolean | null>(null)
-
-    useEffect(() => {
-        let mounted = true
-        const fetchUser = async () => {
-            try {
-                const res = await userGetMeRequest()
-                if (!mounted) return
-                if (res.success && res.data) {
-                    setIsPrimary(res.data.is_primary)
-                }
-            } catch (err) {
-                console.error('Fetch user primary status error:', err)
-            }
-        }
-        fetchUser()
-        return () => {
-            mounted = false
-        }
-    }, [])
+    const { isPrimary, refresh: refreshSession } = useUserSession()
 
     const fetchProfileList = useCallback(async () => {
         setLoading(true)
@@ -48,20 +29,17 @@ export const useProfileAPI = () => {
             try {
                 const res = await profileChangePrimaryRequest(data)
                 if (res.success) {
-                    // 广播事件，让 Header 知道主要身份变化了
-                    window.dispatchEvent(new Event('primary-profile-changed'))
-                    // 刷新页面以确保所有组件状态同步
-                    window.location.reload()
+                    await Promise.all([refreshSession(), fetchProfileList()])
                 }
                 return res
             } catch (err) {
                 console.error('Set primary profile error:', err)
-                return { success: false, message: '请求发生错误' }
+                return { success: false as const, message: '请求发生错误' }
             } finally {
                 setLoading(false)
             }
         },
-        [fetchProfileList]
+        [fetchProfileList, refreshSession]
     )
 
     return {

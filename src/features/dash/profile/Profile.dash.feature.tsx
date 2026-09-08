@@ -4,7 +4,6 @@ import type { ProfileItem } from '@schema/api/profile/response.schema'
 import { Button } from '@ui/Button.ui'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import TipsWidget from '@widgets/common/Tips.widget'
-import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
 import { useEffect, useState } from 'react'
 
 import { useProfileAPI } from './useProfileAPI'
@@ -14,7 +13,7 @@ interface ProfileProps {
 }
 
 const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
-    const { profiles, loading, isPrimary, fetchProfileList, setPrimaryProfile } = useProfileAPI()
+    const { profiles, loading, fetchProfileList, setPrimaryProfile } = useProfileAPI()
     const [cooldown, setCooldown] = useState(false)
 
     useEffect(() => {
@@ -33,8 +32,6 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     const primaryProfile = profiles.find((profile) => profile.is_primary)
     const othersProfiles = profiles.filter((profile) => !profile.is_primary)
     const sortedProfiles = primaryProfile ? [primaryProfile, ...othersProfiles] : othersProfiles
-
-    if (isPrimary === false) return <AccessDeniedWidget />
 
     const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
 

@@ -1,5 +1,6 @@
 import { authLogoutRequest } from '@apis/auth.api'
-import { userGetMeRequest, userSettingPatchRequest } from '@apis/user.api'
+import { userSettingPatchRequest } from '@apis/user.api'
+import { useUserSession } from '@context/UserSession.context'
 import { useToast } from '@ui/Toast.ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ZodError } from 'zod'
@@ -36,47 +37,17 @@ const getFriendlyErrorMessage = (err: unknown, fallback: string) => {
 }
 
 export const useUserSettingAPI = () => {
-    const [loading, setLoading] = useState(true)
+    const { user, loading: sessionLoading, refresh: refreshSession } = useUserSession()
     const [submitting, setSubmitting] = useState<SubmittingField>(null)
-    const [uid, setUid] = useState('-')
-    const [email, setEmail] = useState('-')
-    const [displayName, setDisplayName] = useState('-')
-    const [lastLoginAt, setLastLoginAt] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [copyUIDCoolingDown, setCopyUIDCoolingDown] = useState(false)
     const copyUIDTimerRef = useRef<number | null>(null)
     const { showError } = useToast()
 
-    const loadSettings = useCallback(async () => {
-        setLoading(true)
-        setError(null)
-
-        try {
-            const res = await userGetMeRequest()
-            if (!res.success || !res.data) {
-                const message = res.message || '获取用户设置失败，请稍后重试'
-                setError(message)
-                showError(message, { position: 'top-right' })
-                return
-            }
-
-            setUid(res.data.user.username)
-            setEmail(res.data.user.email)
-            setDisplayName(res.data.user.display_name)
-            setLastLoginAt(res.data.user.last_login_at ? new Date(res.data.user.last_login_at).toLocaleString() : null)
-        } catch (err) {
-            console.error('Load user settings error:', err)
-            const message = '获取用户设置失败，请稍后重试'
-            setError(message)
-            showError(message, { position: 'top-center' })
-        } finally {
-            setLoading(false)
-        }
-    }, [showError])
-
-    useEffect(() => {
-        loadSettings()
-    }, [loadSettings])
+    const uid = user?.username ?? '-'
+    const email = user?.email ?? '-'
+    const displayName = user?.display_name ?? '-'
+    const lastLoginAt = user?.last_login_at ? new Date(user.last_login_at).toLocaleString() : null
 
     useEffect(() => {
         return () => {
@@ -143,7 +114,7 @@ export const useUserSettingAPI = () => {
 
                 // 第二阶段（带 OTP）：更新成功，刷新用户信息
                 if (otp) {
-                    await loadSettings()
+                    await refreshSession()
                 }
                 return true
             } catch (err) {
@@ -156,7 +127,7 @@ export const useUserSettingAPI = () => {
                 setSubmitting(null)
             }
         },
-        [loadSettings, showError]
+        [refreshSession, showError]
     )
 
     const updateDisplayName = useCallback(
@@ -182,7 +153,7 @@ export const useUserSettingAPI = () => {
                     return false
                 }
 
-                await loadSettings()
+                await refreshSession()
                 return true
             } catch (err) {
                 console.error('Update display name error:', err)
@@ -194,7 +165,7 @@ export const useUserSettingAPI = () => {
                 setSubmitting(null)
             }
         },
-        [loadSettings, showError]
+        [refreshSession, showError]
     )
 
     const updatePassword = useCallback(
@@ -261,7 +232,7 @@ export const useUserSettingAPI = () => {
     }, [showError])
 
     return {
-        loading,
+        loading: sessionLoading,
         submitting,
         uid,
         email,
